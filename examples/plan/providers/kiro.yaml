@@ -1,0 +1,22 @@
+# An example provider file for `gogol plan`: Kiro specs. A spec directory
+# (.kiro/specs/<feature>/) has requirements.md, design.md and tasks.md, whose
+# units are top-level checkboxes "- [ ] N. Title" with their sub-tasks
+# indented below them. Copy it to .gogol/providers/kiro.yaml, then
+#   gogol plan kiro .kiro/specs/<feature> --out plans/<feature>
+# See docs/planning.md.
+version: v2
+name: kiro
+tasks: tasks.md
+
+unit:
+  noun: task
+  # The text of a top-level checkbox after its box. The unit's tasks are
+  # its own box and the boxes indented below it; the next line in the first
+  # column ends it.
+  item: "{number}. {title}"
+
+files:
+  - path: requirements.md
+    note: the requirements, in EARS notation, that the tasks refer to
+  - path: design.md
+    note: the design the implementation must follow

@@ -1,0 +1,30 @@
+# The built-in provider of Spec Kit features: a feature directory
+# (specs/001-name/) whose tasks.md has phases "## Phase N: Title". plan.md is
+# what Spec Kit's own implement step refuses to work without. The
+# constitution is looked for where the installed tooling puts it, then where
+# its templates name it.
+version: v1
+name: speckit
+tasks: tasks.md
+unit:
+  noun: phase
+  heading: "## Phase {number}: {title}"
+  leading_zeros: accept
+files:
+  - path: spec.md
+    note: "what is being built and why: user stories and requirements"
+  - path: plan.md
+    note: the technical plan the implementation must follow
+    required: true
+    non_empty: true
+  - path: research.md
+    note: decisions made while planning, with their reasons
+  - path: data-model.md
+    note: the entities and their relations
+  - path: quickstart.md
+    note: scenarios to try the result with
+  - under: contracts
+    note: an interface contract the result must keep
+  - first_of: [.specify/memory/constitution.md, memory/constitution.md]
+    root: project
+    note: the project's principles; the work must follow them

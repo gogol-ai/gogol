@@ -1,0 +1,37 @@
+# Demonstrates a completion probe. "publish" has an effect that
+# must not happen twice. If gogol is killed while it runs, `gogol resume`
+# first runs done_if: exit status 0 means the effect is already there and
+# the task is adopted without running again; 1 means it is not, and the task
+# waits for your decision (--retry or --fail) as an interrupted task always
+# does; anything else means the probe could not tell.
+#
+# The marker is written to GOGOL_ARTIFACT_DIR, which is the same for every
+# attempt of a task. A real probe asks the system that holds the effect and
+# reduces the tool's exit statuses: 0 only for "there", 1 only for "not
+# there", anything else when it could not tell (see docs/recovery.md).
+#
+# Try it: gogol run examples/done-if.yaml, kill gogol with `kill -9` while
+# "publish" sleeps, then gogol resume <run> --kill-orphans.
+version: v1
+name: done-if
+
+tasks:
+  - id: build
+    executor: shell
+    command: echo "built"
+
+  - id: publish
+    executor: shell
+    depends_on: [build]
+    command: |
+      echo "publishing"
+      touch "$GOGOL_ARTIFACT_DIR/published"
+      sleep 20
+    done_if:
+      command: test -f "$GOGOL_ARTIFACT_DIR/published"
+      timeout: 30s
+
+  - id: announce
+    executor: shell
+    depends_on: [publish]
+    command: echo "announced"

@@ -1,0 +1,13 @@
+{
+  "task": "colour",
+  "attempt": 2,
+  "review": true,
+  "iteration": 2,
+  "replayable": true,
+  "end": {
+    "kind": "exit",
+    "exit_code": 0
+  },
+  "ended_at": "2026-12-16T01:44:57.636348Z",
+  "prompt_sha256": "2e3075c63fa3bb5244bdf2cd338b2ce641266db41bcd2aed45e1e6f03fcaaee5"
+}

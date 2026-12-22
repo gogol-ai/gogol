@@ -1,0 +1,4 @@
+{"type":"system","subtype":"init","cwd":"/work","session_id":"fde7a1db-2b00-4b01-b70c-72b8c01411b9","tools":["Read"],"model":"claude-haiku-5-5","permissionMode":"dontAsk","claude_code_version":"2.1.341","synthetic":true}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"ok"}]},"session_id":"fde7a1db-2b00-4b01-b70c-72b8c01411b9"}
+{"type":"result","subtype":"success","is_error":false,"api_error_status":null,"result":"ok","session_id":"fde7a1db-2b00-4b01-b70c-72b8c01411b9","total_cost_usd":0.0005653,"permission_denials":[],"terminal_reason":"completed","num_turns":1,"result_index":0}
+{"type":"system","subtype":"task_summary","detail":null,"session_id":"00000000-0000-4000-8000-000000000000"}

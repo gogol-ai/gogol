@@ -1,0 +1,31 @@
+# A diamond-shaped workflow: build and test run in parallel after prepare.
+# Try:  gogol run examples/diamond.yaml
+version: v1
+name: diamond
+
+execution:
+  max_parallel: 2
+
+tasks:
+  - id: prepare
+    executor: shell
+    command: echo "preparing"
+
+  - id: build
+    executor: shell
+    depends_on: [prepare]
+    command: echo "building"; sleep 1; echo "build done"
+    timeout: 1m
+
+  - id: test
+    executor: shell
+    depends_on: [prepare]
+    command: echo "testing"; sleep 1; echo "tests done" >&2
+    timeout: 1m
+    max_attempts: 2
+    retry_delay: 1s
+
+  - id: finish
+    executor: shell
+    depends_on: [build, test]
+    command: echo "completed"

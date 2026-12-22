@@ -1,0 +1,58 @@
+# Preparing checkouts (docs/worktrees.md, "Preparing a checkout"): a
+# worktree has none of the files git ignores, and execution.setup is the
+# command that makes them in every checkout gogol makes. Here the setup
+# writes setup-demo.out, which this repository's .gitignore ignores (*.out),
+# and every check needs it; in a real project the command is the one that
+# installs from a lock file (npm ci, go mod download, uv sync --frozen).
+# "notes" and "more" each run in a lane, a worktree of their own, so the
+# setup runs in the run's worktree, in both lanes and on both merges. Their
+# agent is gogol-fake-agent (examples/runners/), a stand-in that costs
+# nothing; put it on PATH. Needs git 2.38 or newer. Run from a clone of the
+# repository with no uncommitted changes to tracked files:
+#   export PATH="$PWD/examples/runners:$PATH"
+#   gogol doctor examples/setup.yaml
+#   gogol run examples/setup.yaml
+#   gogol status <run>               # Setup: ok (...)
+#   gogol logs <run> --setup         # its output; add a task for its lane's
+#   gogol verify <run>               # the setup runs again before the checks
+#   gogol land --squash <run>        # and on the commit that would land
+version: v1
+name: setup
+
+execution:
+  worktree: true
+  max_parallel: 2
+  setup:
+    command: echo "prepared for $GOGOL_SETUP_FOR" > setup-demo.out
+    timeout: 1m
+
+tasks:
+  - id: notes
+    executor: agent
+    runner: fake-agent
+    prompt: prompts/setup-notes.md
+    permission_mode: work
+    writes: ["replay-demo/notes.txt"]
+    isolation: worktree
+    checks:
+      - name: prepared
+        command: test -s setup-demo.out && test -s replay-demo/notes.txt
+
+  - id: more
+    executor: agent
+    runner: fake-agent
+    prompt: prompts/setup-notes.md
+    permission_mode: work
+    writes: ["replay-demo/more.txt"]
+    isolation: worktree
+    checks:
+      - name: prepared
+        command: test -s setup-demo.out && test -s replay-demo/more.txt
+
+  - id: show
+    executor: shell
+    depends_on: [notes, more]
+    command: cat setup-demo.out replay-demo/notes.txt replay-demo/more.txt
+    checks:
+      - name: prepared
+        command: test -s setup-demo.out

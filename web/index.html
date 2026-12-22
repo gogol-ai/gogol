@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>gogol</title>
+<link rel="stylesheet" href="app.css">
+<script src="quote.js" defer></script>
+<script src="route.js" defer></script>
+<script src="decide.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="#runs">gogol</a>
+  <nav class="top"><a href="#runs">Runs</a> <a href="#groups">Groups</a></nav>
+  <span id="server"></span>
+  <span id="live" class="live" hidden></span>
+  <span class="notify"><button id="notify" type="button" hidden></button> <span id="notify-state" class="muted"></span></span>
+</header>
+<main id="main" aria-live="polite"></main>
+<noscript><p class="notice">The console needs JavaScript. Every view has a gogol command: gogol list, gogol status RUN, gogol report RUN, gogol logs RUN TASK.</p></noscript>
+</body>
+</html>

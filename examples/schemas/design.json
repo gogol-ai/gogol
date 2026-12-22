@@ -1,0 +1,10 @@
+{
+  "title": "What the design task reports",
+  "type": "object",
+  "required": ["risk", "steps"],
+  "properties": {
+    "risk": {"enum": ["low", "medium", "high"]},
+    "steps": {"type": "integer", "minimum": 1}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,4 @@
+{"type":"system","subtype":"init","cwd":"/work","session_id":"fde7a1db-2b00-4b01-b70c-72b8c01411b9","tools":["Read"],"model":"claude-haiku-5-5","permissionMode":"dontAsk","claude_code_version":"2.1.341","synthetic":true}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"rate limit reached, waiting"}]},"session_id":"fde7a1db-2b00-4b01-b70c-72b8c01411b9"}
+{"type":"rate_limit_event","rate_limit_info":{"status":"rejected","resetsAt":1797199200,"rateLimitType":"five_hour","utilization":1.0,"overageStatus":"rejected","isUsingOverage":false},"session_id":"fde7a1db-2b00-4b01-b70c-72b8c01411b9"}
+{"type":"result","subtype":"success","is_error":true,"api_error_status":429,"result":"API Error: 429 rate limit","session_id":"fde7a1db-2b00-4b01-b70c-72b8c01411b9","total_cost_usd":0,"permission_denials":[],"terminal_reason":"api_error","num_turns":1,"result_index":0}

@@ -1,0 +1,82 @@
+# Claude Code in non-interactive print mode. The prompt goes on stdin, so it
+# is not visible in the process list and its length is not limited by argv.
+#
+# Permissions are explicit: every task must list allowed_tools, and may pick
+# a permission_mode from the list below. Modes that bypass permission checks
+# (bypassPermissions, auto) or wait for a person (manual) are not offered.
+#
+# allowed_tools is both the set of available tools (--tools, bare names) and
+# the rules that pre-approve them (--allowedTools, full rules such as
+# "Bash(go test:*)"): --allowedTools alone only skips prompts and leaves
+# every other tool available. --restricted ignores user, project and local
+# settings files, so neither the user's settings nor a settings file an
+# agent writes into the working directory can grant more; managed settings
+# still apply. --strict-mcp-config keeps out MCP servers configured
+# elsewhere. --restricted needs a Claude Code version that supports it.
+#
+# Error classes come from typed fields only. The entries below are
+# provisional: they follow Claude Code's documented result subtypes and HTTP
+# statuses, but only an authentication failure (api_error_status null, so
+# class unknown) has been observed. See internal/runner/testdata/README.md.
+#
+# Resume (checked with 2.1.341, 2026-12-11) keeps the tool limit. The cost a
+# resumed run reports covers the whole session, so cost_scope is session:
+# gogol charges each continued iteration only the increase.
+#
+# Under a run's sandbox Claude Code writes its configuration and
+# session files outside the working directory; only those two paths are
+# opened for it (checked with 2.1.341 on macOS, 2026-12-11).
+name: claude
+description: Claude Code in non-interactive print mode.
+# The capabilities follow a value ("json"), never an option that could take
+# a spliced flag as its own value.
+command: [claude, -p, --restricted, --strict-mcp-config, --output-format, json,
+          "{@permission_mode}", "{@tools}", "{@budget}", "{@model}", "{@effort}", "{@resume}"]
+prompt_via: stdin
+permission_modes: [acceptEdits, dontAsk, plan]
+sandbox_write: ["~/.claude", "~/.claude.json"]
+# acceptEdits approves any edit in the working directory and common file
+# commands in Bash, whatever the tool rules say: with it, allowed_tools may
+# only list whole tools. dontAsk enforces rules such as "Bash(go test:*)"
+# for anything that can change state; Claude Code runs harmless read-only
+# Bash commands (echo, ls, ...) without a rule once Bash is available
+# (checked with 2.1.341, 2026-12-11: `touch` and `echo > f` were denied).
+broad_permission_modes: [acceptEdits]
+# A reviewer may use claude only with these. --tools limits which
+# tools exist, so with Read, Grep and Glob alone even dontAsk cannot edit.
+# plan was checked with 2.1.341 (2026-12-11): in print mode it ends with the
+# reply and its verdict line, and makes no edits.
+read_only:
+  permission_modes: [dontAsk, plan]
+  tools: [Read, Grep, Glob]
+requires: [tools]
+output:
+  format: json
+  text: result
+  session: session_id
+  cost: total_cost_usd
+  cost_scope: session
+  error: is_error
+  # Tool calls refused because no allowed_tools rule permits them.
+  denials:
+    path: permission_denials
+    name: tool_name
+    detail: [tool_input.command, tool_input.file_path, tool_input.notebook_path, tool_input.url, tool_input.pattern]
+  classes:
+    - {path: subtype, equals: error_max_budget_usd, class: budget}
+    - {path: subtype, equals: error_max_turns, class: unmet}
+    - {path: api_error_status, equals: "429", class: transient}
+    - {path: api_error_status, equals: "500", class: transient}
+    - {path: api_error_status, equals: "502", class: transient}
+    - {path: api_error_status, equals: "503", class: transient}
+    - {path: api_error_status, equals: "529", class: transient}
+    - {path: api_error_status, equals: "400", class: fatal}
+    - {path: api_error_status, equals: "401", class: fatal}
+    - {path: api_error_status, equals: "403", class: fatal}
+options:
+  permission_mode: [--permission-mode, "{permission_mode}"]
+  tools: [--tools, "{tool_names}", --allowedTools, "{tools}"]
+  budget: [--max-budget-usd, "{budget}"]
+  model: [--model, "{model}"]
+  effort: [--effort, "{effort}"]
+  resume: [--resume, "{session}"]

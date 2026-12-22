@@ -1,0 +1,39 @@
+# Stopping a running agent attempt for its spending (execution.live_spend_stop).
+# Needs the `claude` CLI installed and logged in (see `gogol runners`).
+# Try:  gogol run examples/live-spend-stop.yaml   (from the repository root)
+#
+# Without the setting, max_budget_usd and max_spend_usd are checked before an
+# attempt starts and the agent CLI keeps to its own cap. With it, gogol prices
+# the token usage the claude stream reports while it runs, with the prices
+# below, and stops an attempt whose estimate passes its max_budget_usd or the
+# run's max_spend_usd (failure class budget; `gogol status` says how to
+# continue). The estimate is a lower bound that comes late: see docs/cost.md,
+# "Stopping a running attempt".
+version: v1
+name: live-spend-stop
+
+execution:
+  live_spend_stop: true
+  max_spend_usd: 1.00
+  token_prices:
+    # USD per million tokens for every model name the stream prints (a task's
+    # `model: haiku` is answered as claude-haiku-5-5). These figures are
+    # placeholders: copy your provider's price list. A model or a kind of
+    # token without a price is not metered, and `status` warns.
+    claude-haiku-5-5: {input: 1, cache_read: 0.1, cache_write: 1.25, output: 5}
+
+tasks:
+  - id: summarize
+    executor: agent
+    runner: claude
+    prompt: prompts/summarize.md
+    model: haiku
+    allowed_tools: [Read]
+    permission_mode: dontAsk
+    max_budget_usd: 0.25           # the CLI's own cap, and the one gogol stops at
+    timeout: 10m
+    kill_grace: 5s                 # SIGTERM first, SIGKILL after this when stopped
+    protected_files: [README.md]   # what the check looks at; the agent may not change it
+    checks:
+      - name: readme-intact
+        command: test -s README.md

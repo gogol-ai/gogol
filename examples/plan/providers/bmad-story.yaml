@@ -1,0 +1,24 @@
+# An example provider file for `gogol plan`: BMAD story files. Every story
+# is a file of its own (docs/stories/1.2.story.md) whose tasks are the
+# checkboxes under "## Tasks / Subtasks". Copy it to
+# .gogol/providers/bmad-story.yaml, then
+#   gogol plan bmad-story docs/stories --out plans/stories
+# Every story file is one unit, numbered by its place in natural order
+# (1.9 before 1.10). See docs/planning.md.
+version: v2
+name: bmad-story
+tasks:
+  glob: "*.story.md"
+
+unit:
+  noun: story
+  # Every tasks file is one unit; its tasks are under this heading.
+  section: "## Tasks / Subtasks"
+
+files:
+  - first_of: [docs/prd.md, docs/prd/index.md]
+    root: project
+    note: the product requirements the stories come from
+  - first_of: [docs/architecture.md, docs/architecture/index.md]
+    root: project
+    note: the architecture the implementation must follow

@@ -1,0 +1,16 @@
+# The built-in provider of OpenSpec changes: a change directory whose
+# tasks.md has groups "## N. Title".
+version: v1
+name: openspec
+tasks: tasks.md
+unit:
+  noun: group
+  heading: "## {number}. {title}"
+files:
+  - path: proposal.md
+    note: why the change is made and what it changes
+  - path: design.md
+    note: the decisions the implementation must follow
+  - under: specs
+    named: spec.md
+    note: requirements and scenarios the result must satisfy

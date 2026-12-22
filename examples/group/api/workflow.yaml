@@ -1,0 +1,12 @@
+# The api member of examples/group: writes the contract the client is made for.
+version: v1
+name: api-contract
+
+tasks:
+  - id: contract
+    executor: shell
+    command: echo "GET /items v2" > contract.txt
+    writes: ["contract.txt"]
+    checks:
+      - name: contract-written
+        command: test -s contract.txt

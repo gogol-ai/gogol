@@ -1,0 +1,927 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "gogol"
+            }
+          },
+          {
+            "key": "service.version",
+            "value": {
+              "stringValue": "test"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "gogol",
+            "version": "test"
+          },
+          "spans": [
+            {
+              "traceId": "97156ad717038808d4c204a669b0d815",
+              "spanId": "cde6ac30f86e2847",
+              "name": "gogol.run",
+              "kind": 1,
+              "startTimeUnixNano": "1797415200000000000",
+              "endTimeUnixNano": "1797419400000000000",
+              "attributes": [
+                {
+                  "key": "gogol.journal.head",
+                  "value": {
+                    "stringValue": "abababababababababababababababababababababababababababababababab"
+                  }
+                },
+                {
+                  "key": "gogol.journal.verified",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "gogol.run.complete",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "gogol.run.id",
+                  "value": {
+                    "stringValue": "20261216-100000-abcdef"
+                  }
+                },
+                {
+                  "key": "gogol.run.status",
+                  "value": {
+                    "stringValue": "failed"
+                  }
+                },
+                {
+                  "key": "gogol.tasks.blocked",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.tasks.failed",
+                  "value": {
+                    "intValue": "2"
+                  }
+                },
+                {
+                  "key": "gogol.tasks.needs_human",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.tasks.running",
+                  "value": {
+                    "intValue": "2"
+                  }
+                },
+                {
+                  "key": "gogol.tasks.succeeded",
+                  "value": {
+                    "intValue": "3"
+                  }
+                },
+                {
+                  "key": "gogol.workflow.name",
+                  "value": {
+                    "stringValue": "fx"
+                  }
+                },
+                {
+                  "key": "gogol.workflow.sha256",
+                  "value": {
+                    "stringValue": "5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e"
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "timeUnixNano": "1797416940000000000",
+                  "name": "gogol.run.halted",
+                  "attributes": [
+                    {
+                      "key": "gogol.halt.reason",
+                      "value": {
+                        "stringValue": "merge_conflict"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "traceId": "97156ad717038808d4c204a669b0d815",
+              "spanId": "5453cd5d9c6a4820",
+              "parentSpanId": "cde6ac30f86e2847",
+              "name": "gogol.task",
+              "kind": 1,
+              "startTimeUnixNano": "1797415260000000000",
+              "endTimeUnixNano": "1797415440000000000",
+              "attributes": [
+                {
+                  "key": "gogol.task.attempts",
+                  "value": {
+                    "intValue": "2"
+                  }
+                },
+                {
+                  "key": "gogol.task.executor",
+                  "value": {
+                    "stringValue": "shell"
+                  }
+                },
+                {
+                  "key": "gogol.task.id",
+                  "value": {
+                    "stringValue": "retried"
+                  }
+                },
+                {
+                  "key": "gogol.task.state",
+                  "value": {
+                    "stringValue": "succeeded"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              }
+            },
+            {
+              "traceId": "97156ad717038808d4c204a669b0d815",
+              "spanId": "14333d7b28a5360f",
+              "parentSpanId": "5453cd5d9c6a4820",
+              "name": "gogol.attempt",
+              "kind": 1,
+              "startTimeUnixNano": "1797415260000000000",
+              "endTimeUnixNano": "1797415320000000000",
+              "attributes": [
+                {
+                  "key": "error.type",
+                  "value": {
+                    "stringValue": "transient"
+                  }
+                },
+                {
+                  "key": "gogol.attempt.n",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.error_class",
+                  "value": {
+                    "stringValue": "transient"
+                  }
+                },
+                {
+                  "key": "gogol.exit_code",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.iteration",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.outcome",
+                  "value": {
+                    "stringValue": "failed"
+                  }
+                },
+                {
+                  "key": "gogol.task.id",
+                  "value": {
+                    "stringValue": "retried"
+                  }
+                }
+              ],
+              "status": {
+                "message": "transient",
+                "code": 2
+              }
+            },
+            {
+              "traceId": "97156ad717038808d4c204a669b0d815",
+              "spanId": "1bbe07b3ed5e664d",
+              "parentSpanId": "5453cd5d9c6a4820",
+              "name": "gogol.attempt",
+              "kind": 1,
+              "startTimeUnixNano": "1797415380000000000",
+              "endTimeUnixNano": "1797415440000000000",
+              "attributes": [
+                {
+                  "key": "gogol.attempt.n",
+                  "value": {
+                    "intValue": "2"
+                  }
+                },
+                {
+                  "key": "gogol.iteration",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.outcome",
+                  "value": {
+                    "stringValue": "succeeded"
+                  }
+                },
+                {
+                  "key": "gogol.task.id",
+                  "value": {
+                    "stringValue": "retried"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              }
+            },
+            {
+              "traceId": "97156ad717038808d4c204a669b0d815",
+              "spanId": "92a1b6b19e17b818",
+              "parentSpanId": "cde6ac30f86e2847",
+              "name": "gogol.task",
+              "kind": 1,
+              "startTimeUnixNano": "1797415500000000000",
+              "endTimeUnixNano": "1797419400000000000",
+              "attributes": [
+                {
+                  "key": "gogol.task.attempts",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.task.executor",
+                  "value": {
+                    "stringValue": "agent"
+                  }
+                },
+                {
+                  "key": "gogol.task.id",
+                  "value": {
+                    "stringValue": "approved"
+                  }
+                },
+                {
+                  "key": "gogol.task.state",
+                  "value": {
+                    "stringValue": "succeeded"
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "timeUnixNano": "1797419400000000000",
+                  "name": "gogol.task.approved",
+                  "attributes": [
+                    {
+                      "key": "gogol.overrides_verdict",
+                      "value": {
+                        "stringValue": "human"
+                      }
+                    },
+                    {
+                      "key": "gogol.reason",
+                      "value": {
+                        "stringValue": "operator_approve"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "status": {
+                "code": 1
+              }
+            },
+            {
+              "traceId": "97156ad717038808d4c204a669b0d815",
+              "spanId": "681a7ffd4b10a983",
+              "parentSpanId": "92a1b6b19e17b818",
+              "name": "gogol.attempt",
+              "kind": 1,
+              "startTimeUnixNano": "1797415500000000000",
+              "endTimeUnixNano": "1797415800000000000",
+              "attributes": [
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "opus"
+                  }
+                },
+                {
+                  "key": "gogol.attempt.n",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.continued_session",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "key": "gogol.iteration",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.outcome",
+                  "value": {
+                    "stringValue": "succeeded"
+                  }
+                },
+                {
+                  "key": "gogol.runner",
+                  "value": {
+                    "stringValue": "claude"
+                  }
+                },
+                {
+                  "key": "gogol.task.id",
+                  "value": {
+                    "stringValue": "approved"
+                  }
+                },
+                {
+                  "key": "gogol.verdict",
+                  "value": {
+                    "stringValue": "human"
+                  }
+                }
+              ]
+            },
+            {
+              "traceId": "97156ad717038808d4c204a669b0d815",
+              "spanId": "ebd284ceffa4f611",
+              "parentSpanId": "cde6ac30f86e2847",
+              "name": "gogol.task",
+              "kind": 1,
+              "startTimeUnixNano": "1797415860000000000",
+              "endTimeUnixNano": "1797416100000000000",
+              "attributes": [
+                {
+                  "key": "gogol.task.attempts",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.task.executor",
+                  "value": {
+                    "stringValue": "agent"
+                  }
+                },
+                {
+                  "key": "gogol.task.id",
+                  "value": {
+                    "stringValue": "reviewed"
+                  }
+                },
+                {
+                  "key": "gogol.task.state",
+                  "value": {
+                    "stringValue": "failed"
+                  }
+                }
+              ],
+              "status": {
+                "code": 2
+              }
+            },
+            {
+              "traceId": "97156ad717038808d4c204a669b0d815",
+              "spanId": "f656d20e7c3335e3",
+              "parentSpanId": "ebd284ceffa4f611",
+              "name": "gogol.attempt",
+              "kind": 1,
+              "startTimeUnixNano": "1797415860000000000",
+              "endTimeUnixNano": "1797416100000000000",
+              "attributes": [
+                {
+                  "key": "gogol.attempt.n",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.continued_session",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "key": "gogol.iteration",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.outcome",
+                  "value": {
+                    "stringValue": "succeeded"
+                  }
+                },
+                {
+                  "key": "gogol.runner",
+                  "value": {
+                    "stringValue": "claude"
+                  }
+                },
+                {
+                  "key": "gogol.task.id",
+                  "value": {
+                    "stringValue": "reviewed"
+                  }
+                },
+                {
+                  "key": "gogol.verdict",
+                  "value": {
+                    "stringValue": "pass"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              }
+            },
+            {
+              "traceId": "97156ad717038808d4c204a669b0d815",
+              "spanId": "e5f6b8ef035fb201",
+              "parentSpanId": "f656d20e7c3335e3",
+              "name": "gogol.review",
+              "kind": 1,
+              "startTimeUnixNano": "1797415920000000000",
+              "endTimeUnixNano": "1797416100000000000",
+              "attributes": [
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "gpt"
+                  }
+                },
+                {
+                  "key": "gogol.runner",
+                  "value": {
+                    "stringValue": "codex"
+                  }
+                },
+                {
+                  "key": "gogol.verdict",
+                  "value": {
+                    "stringValue": "fail"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              }
+            },
+            {
+              "traceId": "97156ad717038808d4c204a669b0d815",
+              "spanId": "836891c2299aff21",
+              "parentSpanId": "cde6ac30f86e2847",
+              "name": "gogol.task",
+              "kind": 1,
+              "startTimeUnixNano": "1797416220000000000",
+              "endTimeUnixNano": "1797416280000000000",
+              "attributes": [
+                {
+                  "key": "gogol.task.attempts",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.task.executor",
+                  "value": {
+                    "stringValue": "agent"
+                  }
+                },
+                {
+                  "key": "gogol.task.id",
+                  "value": {
+                    "stringValue": "recovered"
+                  }
+                },
+                {
+                  "key": "gogol.task.state",
+                  "value": {
+                    "stringValue": "needs_human"
+                  }
+                }
+              ]
+            },
+            {
+              "traceId": "97156ad717038808d4c204a669b0d815",
+              "spanId": "e885367cf12dee11",
+              "parentSpanId": "836891c2299aff21",
+              "name": "gogol.attempt",
+              "kind": 1,
+              "startTimeUnixNano": "1797416220000000000",
+              "endTimeUnixNano": "1797416280000000000",
+              "attributes": [
+                {
+                  "key": "gogol.attempt.n",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.continued_session",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "key": "gogol.iteration",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.outcome",
+                  "value": {
+                    "stringValue": "succeeded"
+                  }
+                },
+                {
+                  "key": "gogol.runner",
+                  "value": {
+                    "stringValue": "codex"
+                  }
+                },
+                {
+                  "key": "gogol.task.id",
+                  "value": {
+                    "stringValue": "recovered"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              }
+            },
+            {
+              "traceId": "97156ad717038808d4c204a669b0d815",
+              "spanId": "a2040c37170a8a38",
+              "parentSpanId": "cde6ac30f86e2847",
+              "name": "gogol.task",
+              "kind": 1,
+              "startTimeUnixNano": "1797416340000000000",
+              "endTimeUnixNano": "1797416520000000000",
+              "attributes": [
+                {
+                  "key": "gogol.task.attempts",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.task.executor",
+                  "value": {
+                    "stringValue": "shell"
+                  }
+                },
+                {
+                  "key": "gogol.task.id",
+                  "value": {
+                    "stringValue": "merged"
+                  }
+                },
+                {
+                  "key": "gogol.task.state",
+                  "value": {
+                    "stringValue": "succeeded"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              }
+            },
+            {
+              "traceId": "97156ad717038808d4c204a669b0d815",
+              "spanId": "96ba9df15ea168ce",
+              "parentSpanId": "a2040c37170a8a38",
+              "name": "gogol.attempt",
+              "kind": 1,
+              "startTimeUnixNano": "1797416340000000000",
+              "endTimeUnixNano": "1797416400000000000",
+              "attributes": [
+                {
+                  "key": "gogol.attempt.n",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.iteration",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.outcome",
+                  "value": {
+                    "stringValue": "succeeded"
+                  }
+                },
+                {
+                  "key": "gogol.task.id",
+                  "value": {
+                    "stringValue": "merged"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              }
+            },
+            {
+              "traceId": "97156ad717038808d4c204a669b0d815",
+              "spanId": "397504f342e76cb9",
+              "parentSpanId": "a2040c37170a8a38",
+              "name": "gogol.lane.merge",
+              "kind": 1,
+              "startTimeUnixNano": "1797416400000000000",
+              "endTimeUnixNano": "1797416520000000000",
+              "attributes": [
+                {
+                  "key": "gogol.commit",
+                  "value": {
+                    "stringValue": "c0ffee0000000000000000000000000000000000"
+                  }
+                },
+                {
+                  "key": "gogol.lane.generation",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.lane.result",
+                  "value": {
+                    "stringValue": "merged"
+                  }
+                },
+                {
+                  "key": "gogol.task.id",
+                  "value": {
+                    "stringValue": "merged"
+                  }
+                }
+              ],
+              "events": [
+                {
+                  "timeUnixNano": "1797416460000000000",
+                  "name": "gogol.lane.merge_intent"
+                }
+              ],
+              "status": {
+                "code": 1
+              }
+            },
+            {
+              "traceId": "97156ad717038808d4c204a669b0d815",
+              "spanId": "61e6cbe7bec8c03a",
+              "parentSpanId": "cde6ac30f86e2847",
+              "name": "gogol.task",
+              "kind": 1,
+              "startTimeUnixNano": "1797416580000000000",
+              "endTimeUnixNano": "1797416700000000000",
+              "attributes": [
+                {
+                  "key": "error.type",
+                  "value": {
+                    "stringValue": "merge_conflict"
+                  }
+                },
+                {
+                  "key": "gogol.task.attempts",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.task.executor",
+                  "value": {
+                    "stringValue": "shell"
+                  }
+                },
+                {
+                  "key": "gogol.task.id",
+                  "value": {
+                    "stringValue": "conflicted"
+                  }
+                },
+                {
+                  "key": "gogol.task.state",
+                  "value": {
+                    "stringValue": "failed"
+                  }
+                }
+              ],
+              "status": {
+                "message": "merge_conflict",
+                "code": 2
+              }
+            },
+            {
+              "traceId": "97156ad717038808d4c204a669b0d815",
+              "spanId": "6bac93fadf6e6247",
+              "parentSpanId": "61e6cbe7bec8c03a",
+              "name": "gogol.attempt",
+              "kind": 1,
+              "startTimeUnixNano": "1797416580000000000",
+              "endTimeUnixNano": "1797416640000000000",
+              "attributes": [
+                {
+                  "key": "error.type",
+                  "value": {
+                    "stringValue": "merge_conflict"
+                  }
+                },
+                {
+                  "key": "gogol.attempt.n",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.error_class",
+                  "value": {
+                    "stringValue": "merge_conflict"
+                  }
+                },
+                {
+                  "key": "gogol.iteration",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.outcome",
+                  "value": {
+                    "stringValue": "succeeded"
+                  }
+                },
+                {
+                  "key": "gogol.task.id",
+                  "value": {
+                    "stringValue": "conflicted"
+                  }
+                }
+              ],
+              "status": {
+                "message": "merge_conflict",
+                "code": 2
+              }
+            },
+            {
+              "traceId": "97156ad717038808d4c204a669b0d815",
+              "spanId": "e0fa1eb8619d79a9",
+              "parentSpanId": "61e6cbe7bec8c03a",
+              "name": "gogol.lane.merge",
+              "kind": 1,
+              "startTimeUnixNano": "1797416640000000000",
+              "endTimeUnixNano": "1797416700000000000",
+              "attributes": [
+                {
+                  "key": "error.type",
+                  "value": {
+                    "stringValue": "merge_conflict"
+                  }
+                },
+                {
+                  "key": "gogol.error_class",
+                  "value": {
+                    "stringValue": "merge_conflict"
+                  }
+                },
+                {
+                  "key": "gogol.lane.generation",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.lane.result",
+                  "value": {
+                    "stringValue": "conflict"
+                  }
+                },
+                {
+                  "key": "gogol.task.id",
+                  "value": {
+                    "stringValue": "conflicted"
+                  }
+                }
+              ],
+              "status": {
+                "message": "merge_conflict",
+                "code": 2
+              }
+            },
+            {
+              "traceId": "97156ad717038808d4c204a669b0d815",
+              "spanId": "de9bde617cee59f8",
+              "parentSpanId": "cde6ac30f86e2847",
+              "name": "gogol.task",
+              "kind": 1,
+              "startTimeUnixNano": "1797416760000000000",
+              "endTimeUnixNano": "1797416820000000000",
+              "attributes": [
+                {
+                  "key": "gogol.task.attempts",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.task.executor",
+                  "value": {
+                    "stringValue": "shell"
+                  }
+                },
+                {
+                  "key": "gogol.task.id",
+                  "value": {
+                    "stringValue": "open"
+                  }
+                },
+                {
+                  "key": "gogol.task.state",
+                  "value": {
+                    "stringValue": "running"
+                  }
+                }
+              ]
+            },
+            {
+              "traceId": "97156ad717038808d4c204a669b0d815",
+              "spanId": "4a8cf4ee0818a419",
+              "parentSpanId": "de9bde617cee59f8",
+              "name": "gogol.attempt",
+              "kind": 1,
+              "startTimeUnixNano": "1797416760000000000",
+              "endTimeUnixNano": "1797416820000000000",
+              "attributes": [
+                {
+                  "key": "gogol.attempt.n",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.iteration",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "gogol.outcome",
+                  "value": {
+                    "stringValue": "succeeded"
+                  }
+                },
+                {
+                  "key": "gogol.task.id",
+                  "value": {
+                    "stringValue": "open"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              }
+            }
+          ]
+        }
+      ],
+      "schemaUrl": "https://opentelemetry.io/schemas/1.45.0"
+    }
+  ]
+}

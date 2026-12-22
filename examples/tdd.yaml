@@ -1,0 +1,93 @@
+# Test first, then the change, reviewed by another vendor, landed by you.
+# A template for a small change to a Go project; copy it and the four
+# prompts/tdd-*.md files, describe your change in prompts/tdd-tests.md and
+# prompts/tdd-implement.md, and adapt the paths and commands.
+# Needs the claude and codex CLIs, and a git repository with a commit and no
+# uncommitted change to tracked files. Run it from the repository root:
+#   gogol run examples/tdd.yaml --worktree
+#   gogol status <run>            # evidence, verified commits, the review
+#   gogol land <run>              # fast-forward your branch to the verified tree
+#   gogol worktree remove <run>
+#
+# tests      writes the failing test and nothing else (its writes are limited
+#            to test files) and reports the test's name as its result.
+# red        proves the test exists and fails before the change. A test that
+#            already passes tests nothing.
+# implement  makes the test pass. It may not touch test files (protected_files
+#            wins over writes), its checks run the real suites, and codex
+#            judges the diff of everything the task changed.
+# report     runs whatever happened before (always_run) and shows the commits.
+version: v1
+name: tdd
+
+execution:
+  max_agent_runs: 10     # tests 1; implement up to 3 iterations x (work + review)
+
+tasks:
+  - id: tests
+    executor: agent
+    runner: claude
+    model: sonnet
+    prompt: prompts/tdd-tests.md
+    allowed_tools: [Read, Grep, Glob, Edit, Write, "Bash(go test:*)", "Bash(go vet:*)"]
+    permission_mode: dontAsk
+    max_budget_usd: 2
+    timeout: 20m
+    writes: ["**/*_test.go"]
+    outputs:
+      result:
+        schema:
+          type: object
+          required: [test_name]
+          properties:
+            test_name: {type: string, minLength: 1}
+    checks:
+      - {name: vet, command: go vet ./...}
+
+  - id: red
+    executor: shell
+    depends_on: [tests]
+    inputs:
+      test: tests.result
+    command: |
+      name=$(sed -n 's/.*"test_name" *: *"\([^"]*\)".*/\1/p' "$GOGOL_INPUT_TEST")
+      test -n "$name"
+      go test ./... -list "^$name\$" | grep -q "^$name\$"
+      if go test ./... -run "^$name\$" >/dev/null 2>&1; then
+        echo "the new test $name passes before the change: it tests nothing" >&2
+        exit 1
+      fi
+      echo "red as expected: $name"
+
+  - id: implement
+    executor: agent
+    runner: claude
+    model: sonnet
+    prompt: prompts/tdd-implement.md
+    followup_prompt: prompts/tdd-fix.md   # sent in iterations 2 and 3
+    depends_on: [red]
+    inputs:
+      test: tests.result
+    allowed_tools: [Read, Grep, Glob, Edit, "Bash(go test:*)", "Bash(go vet:*)"]
+    permission_mode: dontAsk
+    max_budget_usd: 2
+    timeout: 20m
+    max_iterations: 3
+    protected_files: ["**/*_test.go", go.mod, go.sum]
+    writes: ["**/*.go", README.md]
+    checks:
+      - {name: vet, command: "go vet ./..."}
+      - {name: tests, command: "go test ./...", timeout: 20m}
+    review:
+      runner: codex             # another vendor judges more independently
+      prompt: prompts/tdd-judge.md
+      permission_mode: read-only
+      timeout: 15m
+
+  - id: report
+    executor: shell
+    depends_on: [implement]
+    always_run: true
+    command: |
+      git log --oneline -6
+      git status --short

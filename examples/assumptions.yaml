@@ -1,0 +1,45 @@
+# Assumption approval (docs/agent-tasks.md): the agent reports what it
+# decided on its own, and the task waits for your decision on each. Its
+# agent is gogol-fake-agent (examples/runners/), a stand-in that costs
+# nothing; put it on PATH. Run from a clone of the repository with no
+# uncommitted changes to tracked files:
+#   export PATH="$PWD/examples/runners:$PATH"
+#   gogol run examples/assumptions.yaml          # report waits for two assumptions
+#   gogol logs <run> report                      # each with its reason and impact
+# Write decisions.yaml outside the repository:
+#   task: report
+#   attempt: 1
+#   decisions:
+#     - id: a1.1
+#       decision: accept
+#     - id: a1.2
+#       decision: reject
+#       answer: An empty search answers 404
+#   gogol resume <run> --assumption-decisions decisions.yaml
+# The rejection grants one more attempt, which is sent your decisions and
+# reports nothing new: the task succeeds and "show" runs. Then:
+#   gogol verify <run>
+#   gogol land <run>
+version: v1
+name: assumptions
+
+execution:
+  worktree: true
+  assumption_approval: task
+
+tasks:
+  - id: report
+    executor: agent
+    runner: fake-agent
+    prompt: prompts/assumptions-report.md
+    permission_mode: work
+    protected_files: ["examples/**"]
+    writes: ["assumptions-demo/**"]
+    checks:
+      - name: written
+        command: test -s assumptions-demo/report.txt
+
+  - id: show
+    executor: shell
+    depends_on: [report]
+    command: cat assumptions-demo/report.txt

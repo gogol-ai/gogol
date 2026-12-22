@@ -1,0 +1,14 @@
+{
+  "task": "colour",
+  "attempt": 2,
+  "iteration": 2,
+  "replayable": true,
+  "end": {
+    "kind": "exit",
+    "exit_code": 0
+  },
+  "ended_at": "2026-12-16T01:44:57.763135Z",
+  "prompt_sha256": "e7627c5548d0750f0bf711745dca447155e66b62ded9c28f8cdd174677acb9fa",
+  "delta_paths": 1,
+  "delta_source": "review"
+}

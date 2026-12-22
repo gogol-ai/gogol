@@ -1,0 +1,29 @@
+# An example provider file for `gogol plan`: a project's own format, a
+# directory per piece of work with its tasks in milestones.md under headings
+# "## Milestone N: Title". Copy it to .gogol/providers/milestones.yaml in
+# your project (or to ~/.config/gogol/providers/), then
+#   gogol plan milestones <dir> --out plans/<name>
+# The file's name without .yaml must be its `name`. See docs/planning.md.
+version: v1
+name: milestones
+
+# The file with the checkboxes, relative to the directory you plan.
+tasks: milestones.md
+
+unit:
+  # What the prompts and messages call a unit.
+  noun: milestone
+  # The heading of a unit: {number} is its number, {title} the rest of the line.
+  heading: "## Milestone {number}: {title}"
+
+# The other files every prompt names, in this order, each with a note that
+# is copied into the prompt. Only files that exist are named.
+files:
+  - path: brief.md
+    note: what is wanted and why
+    required: true            # refuse the plan without it
+  - under: decisions          # every file below this directory
+    note: a decision the work must follow
+  - first_of: [docs/conventions.md, CONVENTIONS.md]
+    root: project             # relative to where you run gogol plan
+    note: the conventions of the project

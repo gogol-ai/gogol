@@ -1,0 +1,57 @@
+# The workflow of the fixture repository that the cassette in
+# ../replay-claude was recorded in: a short run with real claude agents
+# (model haiku, a few cents). ../make-replay-repo.sh DIR makes that
+# repository, with a fixed commit id, from the files of this directory; the
+# test that replays the cassette builds it the same way, so the replay needs
+# nothing of the history of the repository these files are kept in.
+#
+# Its checks are instant and do not depend on where the repository lives.
+# "colour" loops with a rollback: its prompt asks for red unless an earlier
+# attempt's check names another colour, and the check wants blue, so
+# iteration 1 fails, the tree is rolled back, and iteration 2 reads the
+# failed check's output in its earlier-attempts block and writes blue. A
+# claude reviewer judges the attempt; "show" is a shell task after it, with
+# a check of its own that prints the line it finds. To record:
+#   ../make-replay-repo.sh DIR && cd DIR
+#   gogol run workflow.yaml --state-dir STATE
+#   gogol cassette export <run> CASSETTE --state-dir STATE   # review it before committing it
+version: v1
+name: replay-claude
+
+execution:
+  worktree: true
+  max_agent_runs: 8
+
+tasks:
+  - id: colour
+    executor: agent
+    runner: claude
+    prompt: prompts/colour.md
+    model: haiku
+    allowed_tools: [Write]
+    permission_mode: dontAsk
+    max_budget_usd: 0.10
+    timeout: 10m
+    max_attempts: 2
+    max_iterations: 2
+    rollback: task_start
+    protected_files: ["workflow.yaml", "prompts/**"]
+    writes: ["replay-fixture/**"]
+    checks:
+      - name: blue
+        command: grep -qx blue replay-fixture/colour.txt || { echo "the check expects the colour blue in replay-fixture/colour.txt"; exit 1; }
+    review:
+      runner: claude
+      prompt: prompts/review.md
+      model: haiku
+      allowed_tools: [Read]
+      permission_mode: plan
+      max_budget_usd: 0.10
+
+  - id: show
+    executor: shell
+    depends_on: [colour]
+    command: cat replay-fixture/colour.txt
+    checks:
+      - name: kept
+        command: grep -x blue replay-fixture/colour.txt

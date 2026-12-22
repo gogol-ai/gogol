@@ -1,0 +1,51 @@
+# A profile for `gogol plan`: what the generated tasks need and a
+# specification does not say. Copy it to .gogol/plan.yaml in your project and
+# adapt the tools, checks and limits; see docs/planning.md.
+#   gogol plan openspec openspec/changes/<change> --out plans/<change>
+#   gogol validate plans/<change>/workflow.yaml
+#   gogol run plans/<change>/workflow.yaml
+# The generated tasks run real agents and spend money; the limits below are
+# what keeps a plan of many groups bounded.
+version: v1
+
+# Copied into the workflow's `execution`.
+execution:
+  worktree: true        # the run works in a git worktree of its own; land it with `gogol land`
+  max_agent_runs: 20    # all groups together, with their retries
+  max_spend_usd: 20
+
+# Copied into every generated agent task. Any agent task field is allowed
+# except the ones the plan sets itself: id, executor, depends_on, prompt,
+# followup_prompt, command, inputs, outputs, trigger_rule, always_run,
+# isolation.
+task:
+  runner: claude
+  model: sonnet
+  # The agent must be able to edit: it ticks its checkboxes in tasks.md.
+  # Add what your groups need to try their work, such as "Bash(go run:*)":
+  # a tool that is not listed is denied.
+  allowed_tools: [Read, Grep, Glob, Edit, Write, "Bash(go test:*)", "Bash(go vet:*)"]
+  permission_mode: dontAsk
+  max_budget_usd: 3
+  timeout: 30m
+  max_iterations: 3     # redo a group until its checks pass
+  protected_files: [go.mod, go.sum]
+  # What makes a group's success earned. The plan adds one check of its own,
+  # tasks-ticked; without yours, a ticked box is all a task proves.
+  checks:
+    - name: vet
+      command: go vet ./...
+    - name: tests
+      command: go test ./...
+
+# Added to every prompt, after the group's tasks.
+instructions: |
+  Run commands one at a time, never chained with && or ; or pipes: a chained
+  command is denied if any part of it is not allowed.
+  Run `go vet ./...` and `go test ./...` before you report a pass.
+
+# Shell tasks appended after the last group, each after the one before.
+final:
+  - id: suite
+    command: go test -race ./...
+    timeout: 20m

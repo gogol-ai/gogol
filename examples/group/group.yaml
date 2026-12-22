@@ -1,0 +1,19 @@
+# A group: one change across two repositories. See docs/groups.md.
+#
+# api  writes a contract file.
+# web  runs after api, reads the contract from a read-only snapshot of
+#      api's run tree ($GOGOL_GROUP_DIR_API) and writes a client for it; its
+#      check compares the client with the contract again.
+#
+# Each member must be a git repository of its own: see README.md here for a
+# way to try it in a temporary directory.
+version: v1
+name: contract-and-client
+members:
+  - id: api
+    dir: api                  # relative to this file
+    workflow: workflow.yaml   # relative to dir
+  - id: web
+    dir: web
+    workflow: workflow.yaml
+    depends_on: [api]

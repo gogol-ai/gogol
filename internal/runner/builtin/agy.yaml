@@ -1,0 +1,57 @@
+# Antigravity CLI (agy), headless, with a JSON-lines event stream. The
+# prompt goes on stdin as one JSON message, so it is not visible in the
+# process list and agy reads no slash command from it. Recorded with agy
+# 1.6.1 (2026-12-19 to 2026-12-21); the streams behind the mapping are in
+# internal/runner/testdata/README.md.
+#
+# agy is closed source: gogol accepts only the binary version it recorded,
+# starts that binary itself, gives it a home of gogol's per run, task and
+# role, writes its settings (the preset request-review, under which the
+# modes are enforced, and no permission rules) and checks that home and
+# the checkout before every attempt (docs/runners.md).
+#
+# permission_mode is agy's mode and is required: without --mode agy starts
+# in auto, which approves commands no one asked for. plan writes nothing
+# and runs no command; accept-edits writes files in the working directory
+# and runs no command. A refused action ends agy's turn with SUCCESS and
+# denied_actions, so denials fail the attempt as fatal.
+#
+# agy has no tool allowlist gogol could check (its deny rules did not
+# remove a tool) and no spend limit, so allowed_tools and max_budget_usd
+# are rejected. It reports token usage, not a price, so cost is not
+# mapped, and no typed failure code, so failures are class unknown. Its
+# input count leaves out what was read from the cache (cache_read_tokens
+# exceeded input_tokens in recorded runs); its output count includes its
+# thinking (total_tokens is input plus output).
+#
+# agy writes nothing while the model composes a reply: up to 78 s was
+# recorded under load while it wrote one file, and the silence grows with
+# what it writes. A task's stall_timeout may therefore not go below 5m.
+name: agy
+description: Antigravity CLI, headless with a JSON-lines event stream.
+command: [agy, --no-server, --output-format, stream-json, --input-format, stream-json,
+          -p, "", "{@permission_mode}", "{@model}", "{@effort}", "{@resume}"]
+progress: output
+min_stall_timeout: 5m
+prompt_via: stdin_json
+prompt_message: {event: user, message: {role: user, content: "{prompt}"}}
+permission_modes: [plan, accept-edits]
+read_only: {permission_modes: [plan]}
+requires: [permission_mode]
+options:
+  permission_mode: [--mode, "{permission_mode}"]
+  model: [--model, "{model}"]
+  effort: [--effort, "{effort}"]
+  resume: [--conversation, "{session}"]
+output:
+  format: jsonl
+  text: {path: result.response, where: {event: result}}
+  session: {path: result.conversation_id, where: {event: result}}
+  error: {path: result.error, where: {event: result}}
+  completed: {path: result.status, where: {event: result}, equals: SUCCESS}
+  denials: {path: result.denied_actions, where: {event: result}, name: display_name, detail: [action], fail: true}
+  usage:
+    input: {path: result.usage.input_tokens, where: {event: result}}
+    cache_read: {path: result.usage.cache_read_tokens, where: {event: result}}
+    output: {path: result.usage.output_tokens, where: {event: result}}
+    reasoning: {path: result.usage.thinking_tokens, where: {event: result}}

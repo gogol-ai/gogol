@@ -1,0 +1,16 @@
+# The web member of examples/group: it depends on api, so its tasks and checks
+# get GOGOL_GROUP_DIR_API, a read-only snapshot of the tree api's run left.
+version: v1
+name: web-client
+
+tasks:
+  - id: client
+    executor: shell
+    command: |
+      test -n "$GOGOL_GROUP_DIR_API" || { echo "run this through gogol group run" >&2; exit 1; }
+      sed 's/^/client for: /' "$GOGOL_GROUP_DIR_API/contract.txt" > client.txt
+    writes: ["client.txt"]
+    checks:
+      - name: client-matches-contract
+        command: |
+          test "$(cat client.txt)" = "client for: $(cat "$GOGOL_GROUP_DIR_API/contract.txt")"

@@ -1,0 +1,126 @@
+## created
+1 2026-01-02T03:04:05.000006789Z - group.created
+  {"file":"/w/g.yaml","file_sha256":"f00","members":[{"depends_on":[],"dir":"/w/\u003capi\u003e","id":"api","workflow":"/w/api/wf.yaml"},{"depends_on":["api","a\u0026b"],"dir":"/w/web","id":"web","workflow":"/w/web/wf.yaml"}],"name":"add \u003cx\u003e"}
+  bcfa078bce3fee92f20e831a30b4028b51381d7a093d9dbd02eb2f4e60515176
+## created without members
+1 2026-01-02T03:04:05.000006789Z - group.created
+  {"file":"/w/g.yaml","file_sha256":"f00","members":null,"name":"add \u003cx\u003e"}
+  99306af3c449c8a2466a920abaddc7bc3b879e92fbb57657643f1b0893d5b0c7
+## launch started
+1 2026-01-02T03:04:05.000006789Z - group.created
+  {"file":"/w/g.yaml","file_sha256":"f00","members":null,"name":"add \u003cx\u003e"}
+  99306af3c449c8a2466a920abaddc7bc3b879e92fbb57657643f1b0893d5b0c7
+2 2026-01-02T03:04:06.000006789Z api operation.started
+  {"dependencies":[],"kind":"launch","lock_file":"/l/1","number":1,"operation":1,"run_id":"r1","workflow_sha256":"w1"}
+  d92986775f954df7333209f5c90b5260d9ba061096593dc6b22f13268a0646f8
+## launch started with empty dependencies
+1 2026-01-02T03:04:05.000006789Z - group.created
+  {"file":"/w/g.yaml","file_sha256":"f00","members":null,"name":"add \u003cx\u003e"}
+  99306af3c449c8a2466a920abaddc7bc3b879e92fbb57657643f1b0893d5b0c7
+2 2026-01-02T03:04:06.000006789Z api operation.started
+  {"dependencies":[],"kind":"launch","lock_file":"","number":1,"operation":1,"run_id":"r1","workflow_sha256":""}
+  2a374a6f9bb472910037381b2842f50840134be4de0f10cab5b71e808ce7c2d1
+## launch started again with dependencies
+1 2026-01-02T03:04:05.000006789Z - group.created
+  {"file":"/w/g.yaml","file_sha256":"f00","members":null,"name":"add \u003cx\u003e"}
+  99306af3c449c8a2466a920abaddc7bc3b879e92fbb57657643f1b0893d5b0c7
+2 2026-01-02T03:04:06.000006789Z web operation.started
+  {"dependencies":[{"member":"api","run_id":"r1","journal_head":"h1","tree_sha256":"t1","dir":"/d/\u003cx\u003e\u0026y","snapshot":"/s"},{"member":"lib","run_id":"r2","journal_head":"h2","tree_sha256":"t2","dir":"/d2"}],"kind":"launch","lock_file":"/l/2","number":2,"operation":1,"run_id":"w2","workflow_sha256":"w1"}
+  9276f36eb1ee536cf5bf7c56302bc4b9c0eee60e90c78da78e301d497929c800
+3 2026-01-02T03:04:06.000006789Z web run.replaced
+  {"by":"w2","operation":1,"replaced":"w1"}
+  340987deba18c9bcbb33edc881aa616ad0f0e07bee03b65dab9d0c104a22d986
+## check started
+1 2026-01-02T03:04:05.000006789Z - group.created
+  {"file":"/w/g.yaml","file_sha256":"f00","members":null,"name":"add \u003cx\u003e"}
+  99306af3c449c8a2466a920abaddc7bc3b879e92fbb57657643f1b0893d5b0c7
+2 2026-01-02T03:04:06.000006789Z api operation.started
+  {"check":true,"kind":"landing","lock_file":"/l/3","number":1,"operation":1,"run_id":"r1"}
+  387c296d62130be87dfbbd996223176c299e5af7d69db6bae9882e3e1f5ccc6a
+## resume started and ended
+1 2026-01-02T03:04:05.000006789Z - group.created
+  {"file":"/w/g.yaml","file_sha256":"f00","members":null,"name":"add \u003cx\u003e"}
+  99306af3c449c8a2466a920abaddc7bc3b879e92fbb57657643f1b0893d5b0c7
+2 2026-01-02T03:04:06.000006789Z api operation.started
+  {"kind":"resume","lock_file":"/l/4","number":3,"operation":1,"run_id":"r1"}
+  5f91e7b2459b46cf941bf316fc01040415d1278da2140c47c469ff37b03a9009
+3 2026-01-02T03:04:06.000006789Z api operation.ended
+  {"exit_code":0,"kind":"resume","operation":1,"outcome":"ended","receipt":{"begin":"b","end":"e"},"run_id":"r1"}
+  f4bb5d57c038d1f106a8acff86fa129f0bbe6c666fd2b48435fcf331d28a3a23
+## launches that failed
+1 2026-01-02T03:04:05.000006789Z - group.created
+  {"file":"/w/g.yaml","file_sha256":"f00","members":null,"name":"add \u003cx\u003e"}
+  99306af3c449c8a2466a920abaddc7bc3b879e92fbb57657643f1b0893d5b0c7
+2 2026-01-02T03:04:06.000006789Z api operation.started
+  {"dependencies":[],"kind":"launch","lock_file":"","number":1,"operation":1,"run_id":"r1","workflow_sha256":""}
+  2a374a6f9bb472910037381b2842f50840134be4de0f10cab5b71e808ce7c2d1
+3 2026-01-02T03:04:06.000006789Z api launch.failed
+  {"exit_code":2,"kind":"launch","leftover":"branch \u003cb\u003e","operation":1,"outcome":"launch_failed","receipt":{"begin":"","end":""},"run_id":"r1"}
+  107eee54f988095165c4d9ec0c4ba4973913eda6210acfd031aedd4c801d0821
+4 2026-01-02T03:04:06.000006789Z api operation.started
+  {"dependencies":[],"kind":"launch","lock_file":"","number":2,"operation":2,"run_id":"r1","workflow_sha256":""}
+  1b970a859354412ecbdc27c6568d42d18e70c0d65dfc926c089f23cbda53e7c3
+5 2026-01-02T03:04:06.000006789Z api launch.failed
+  {"kind":"launch","leftover":"","operation":2,"outcome":"not_started","receipt":{"begin":"","end":""},"run_id":"r1"}
+  a10f96fcbcca6bdf6076da5818cf8963e349c77ec7ad5c1052ab870152f91c6a
+6 2026-01-02T03:04:06.000006789Z api operation.started
+  {"dependencies":[],"kind":"launch","lock_file":"","number":3,"operation":3,"run_id":"r1","workflow_sha256":""}
+  7d9f3728ad296e9ae360671851a047ebf3ca721f4bd41681e42672e31a21cd71
+7 2026-01-02T03:04:06.000006789Z api operation.ended
+  {"kind":"launch","operation":3,"outcome":"ended","receipt":{"begin":"","end":""},"run_id":"r1"}
+  a9eff03304dd25341351ed430115164ac721cf96d383c8efa8828c0fe8047a64
+## results
+1 2026-01-02T03:04:05.000006789Z - group.created
+  {"file":"/w/g.yaml","file_sha256":"f00","members":null,"name":"add \u003cx\u003e"}
+  99306af3c449c8a2466a920abaddc7bc3b879e92fbb57657643f1b0893d5b0c7
+2 2026-01-02T03:04:06.000006789Z api result.recorded
+  {"branch_tip":"tip","dir":"/d","journal_head":"h","marks":{},"run_id":"r1","status":"succeeded","tree_sha256":"t"}
+  982e1c10bef8144fedcd8cae896b16220578411cf322c0b899d102eca19c273d
+3 2026-01-02T03:04:06.000006789Z web result.reconciled
+  {"branch_tip":"","dir":"","journal_head":"","marks":{"dependency_changed":["b\u003c","a"],"continued_outside":true,"journal_mismatch":true},"run_id":"w1","status":"failed","tree_sha256":""}
+  1a87b3f3031d96827d74b39467bec8eaf8d40af123ee471e8fd1785c6b5b0da9
+## landing
+1 2026-01-02T03:04:05.000006789Z - group.created
+  {"file":"/w/g.yaml","file_sha256":"f00","members":null,"name":"add \u003cx\u003e"}
+  99306af3c449c8a2466a920abaddc7bc3b879e92fbb57657643f1b0893d5b0c7
+2 2026-01-02T03:04:06.000006789Z - landing.intended
+  {"intent":1,"members":[{"branch":"main","expected_head":"a0","member":"api","run_id":"r1"},{"branch":"dev","expected_head":"b0","member":"web","run_id":"w1"}],"mode":"squash","no_sandbox":true}
+  b807440783e948a55d9ebd1a8ed85b8a36131c70fd6ca29623b6977a1e406e40
+3 2026-01-02T03:04:06.000006789Z web landing.expected_head
+  {"expected_head":"b1","intent":1}
+  a67d4caf5ae20b39732a18e1ee10b73aa9535d630dd3b3b80c9916ce80c6cb05
+4 2026-01-02T03:04:06.000006789Z api member.landing_started
+  {"intent":1,"operation":7}
+  9d1fdb64887ffa45cfb832be697ceb4e1e04b5725e166c7664655caa0f2347e7
+5 2026-01-02T03:04:06.000006789Z api member.landing_ended
+  {"ended":"landed","intent":1}
+  54c74af51fe710e67f386d02d30e5a85512e0b7ce977464485018f3a9089ba9b
+6 2026-01-02T03:04:06.000006789Z api member.landed
+  {"already_contained":true,"branch":"main","commit":"c1","conforms":true,"gate":"passed","head_before":"a0","intent":1,"journal_head":"jl","mode":"squash","no_sandbox":true,"overrides":["dirty","\u003cgate\u003e"],"run_id":"r1","why":""}
+  2dff905b0fd3dc83c9ae7da0e400221513887672761175eb77daed8772526732
+7 2026-01-02T03:04:06.000006789Z web member.landed
+  {"already_contained":false,"branch":"dev","commit":"c2","conforms":false,"gate":"","head_before":"b1","intent":0,"journal_head":"j2","mode":"ff","no_sandbox":false,"overrides":[],"run_id":"w1","why":"not \u003cintended\u003e"}
+  24bf702976cff2e7735771155c3ac4fb396092cef2d0b3feba73c6d0bb2e204f
+8 2026-01-02T03:04:06.000006789Z - group.landed
+  {"intent":1}
+  4de73582aad0844372a369510db20c57a660c4a51a6338585bf3bf21bb1f27d9
+## landing abandoned
+1 2026-01-02T03:04:05.000006789Z - group.created
+  {"file":"/w/g.yaml","file_sha256":"f00","members":null,"name":"add \u003cx\u003e"}
+  99306af3c449c8a2466a920abaddc7bc3b879e92fbb57657643f1b0893d5b0c7
+2 2026-01-02T03:04:06.000006789Z - landing.intended
+  {"intent":1,"members":null,"mode":"ff","no_sandbox":false}
+  5f0f128e5b14c2610b32feebe6b3c9ff19e556f000dc2133dba5e1f0c7965d76
+3 2026-01-02T03:04:06.000006789Z - landing.abandoned
+  {"intent":1,"why":"operator"}
+  cbce758b4101b86ec544e9c3a11fda54b0110bb7237272ec88ad047eb8d87ffb
+## events of the caller
+1 2026-01-02T03:04:05.000006789Z - group.created
+  {"file":"/w/g.yaml","file_sha256":"f00","members":null,"name":"add \u003cx\u003e"}
+  99306af3c449c8a2466a920abaddc7bc3b879e92fbb57657643f1b0893d5b0c7
+2 2026-01-02T03:04:06.000006789Z - landing.checked
+  {"passed":true,"results":{"api":"y","web":"x"}}
+  ab04f50e8344f8e6dd908a64e7c34eb1522db6825f5d5c26b8f6b737a2177151
+3 2026-01-02T03:04:06.000006789Z api group.landed_outside_intent
+  {}
+  4f83ecfc33b4c9e6701f326f5ee4bc6f21523f2dea42ce5b34149d99bbc8a2cb

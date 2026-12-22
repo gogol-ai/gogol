@@ -1,0 +1,27 @@
+# Demonstrates a loop: "fix" is redone after its check fails, until the
+# check passes. Its first iteration leaves the work undone; the second
+# finishes it. `gogol status` shows "iteration 2/3".
+# protected_files keeps the loop from earning success by editing the
+# examples; it needs the working directory to be a git work tree (run this
+# from a clone of the repository).
+version: v1
+name: loop
+
+tasks:
+  - id: fix
+    executor: shell
+    # Real work would read why the last iteration failed from
+    # $GOGOL_ARTIFACT_DIR/checks/attempt-<n>.txt.
+    command: |
+      echo "iteration $GOGOL_ITERATION"
+      if [ "$GOGOL_ITERATION" -ge 2 ]; then echo fixed > "$GOGOL_ARTIFACT_DIR/result"; fi
+    max_iterations: 3
+    protected_files: ["examples/**"]
+    checks:
+      - name: fixed
+        command: test -f "$GOGOL_ARTIFACT_DIR/result"
+
+  - id: ship
+    executor: shell
+    depends_on: [fix]
+    command: echo "ships after fix passes its check"

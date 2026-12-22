@@ -1,0 +1,84 @@
+# Qwen Code, headless, with a JSON-lines event stream. The prompt goes on
+# stdin, so it is not visible in the process list. Recorded with qwen
+# 0.30.6 (2026-12-18); the streams and experiments behind every statement
+# here are in internal/runner/testdata/README.md.
+#
+# --safe-mode keeps what the task does not state from applying: with it,
+# permission rules, an approval mode, MCP servers and hooks set in the
+# user's or the project's settings had no effect, and the approval mode on
+# the command line decided. It does not cover the model and the endpoint: a
+# .qwen/settings.json in the working directory, and a .env there or above,
+# can still name another server, so gogol refuses an attempt while the
+# checkout holds one, and takes Qwen's sandbox and settings-location
+# variables out of its environment.
+#
+# permission_mode is Qwen's approval mode and is required: without
+# --approval-mode Qwen chooses one itself (auto, in which a model approves
+# actions, when safe mode is off). auto and yolo are not offered. Headless,
+# Qwen does not ask: in plan and default the tools that write files and run
+# commands are turned off, and auto-edit adds only the file tools (edit,
+# write_file, notebook_edit). In no offered mode does it run a shell
+# command, so a qwen task edits files and leaves commands to shell tasks
+# and checks.
+#
+# Qwen has no tool allowlist gogol could check and no spend limit, so tasks
+# setting allowed_tools or max_budget_usd are rejected. It reports token
+# usage, not a price, so cost is not mapped. Its failures carry no typed
+# code (a status appears only inside the error text), so they are class
+# unknown; no rate-limited or overloaded reply was recorded.
+#
+# Qwen does not confine itself in these modes, so a run's sandbox wraps it
+# (own_sandbox is refused for every qwen runner). Under the sandbox it
+# writes its sessions and usage records below ~/.qwen; without the session
+# directory a run still succeeds but cannot be resumed. Its settings and
+# environment files (~/.qwen/settings.json, ~/.qwen/.env) are not listed
+# and stay read-only.
+name: qwen
+description: Qwen Code, headless with a JSON-lines event stream.
+command: [qwen, -o, stream-json, --safe-mode, "{@permission_mode}", "{@model}", "{@resume}"]
+prompt_via: stdin
+permission_modes: [default, auto-edit, plan]
+sandbox_write: ["~/.qwen/projects", "~/.qwen/usage", "~/.qwen/usage_record.jsonl", "~/.qwen/tmp"]
+# A reviewer may use qwen only in plan: a well-formed write and a
+# command were both recorded refused there (qwen-stream-plan-refused.jsonl).
+# default turns the same tools off, but its recording shows only the command
+# refused, so it is not declared read-only.
+read_only:
+  permission_modes: [plan]
+requires: [permission_mode]
+# Stall detection: the stream prints an event per completed
+# message and per tool result, so any byte on stdout or stderr is progress.
+# It prints nothing while one model message is generated (20s was the
+# longest silence recorded, with a small local model; a long message on a
+# slow model takes longer), so a task's stall_timeout may not go below 5m.
+progress: output
+min_stall_timeout: 5m
+output:
+  format: jsonl
+  text: {path: result, where: {type: result}}
+  session: {path: session_id, where: {type: result}}
+  # Present only on a failed run (qwen-stream-bad-model.jsonl,
+  # qwen-stream-no-auth.jsonl). A refused tool call is not an error: the
+  # run ends with is_error false and the model's account of it.
+  error: {path: error.message, where: {type: result}}
+  # Token usage, from the result event: input_tokens include the
+  # tokens read from the cache (6559 of which 5370 cached in
+  # qwen-stream-success.jsonl), so input_includes_cache is true. Qwen
+  # reports no cache writes and no reasoning count. On a resumed session the
+  # result's usage is the session's total so far, not the invocation's
+  # (qwen-stream-resume.jsonl: 13182 input = 6559 + 6623), so a continued
+  # attempt's usage counts its earlier invocations again in totals (display
+  # and estimates only, never the budget). No cost: Qwen reports none; an
+  # estimate needs execution.token_prices and a model on the task or review.
+  usage:
+    input: {path: usage.input_tokens, where: {type: result}}
+    cache_read: {path: usage.cache_read_input_tokens, where: {type: result}}
+    output: {path: usage.output_tokens, where: {type: result}}
+    input_includes_cache: true
+  # No live_usage: its input includes cached tokens, which live usage does
+  # not accept. A qwen run is never stopped by the live spend stop.
+  # No classes: see above.
+options:
+  permission_mode: [--approval-mode, "{permission_mode}"]
+  model: [--model, "{model}"]
+  resume: [--resume, "{session}"]

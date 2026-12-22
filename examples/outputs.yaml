@@ -1,0 +1,68 @@
+# Passing results between tasks: declared output files and a structured,
+# schema-checked result, delivered to the tasks that depend on them.
+# Needs the `claude` CLI installed and logged in (see `gogol runners`).
+# Try:  gogol run examples/outputs.yaml   (from the repository root)
+#
+# design  writes a plan file and reports a result on the last line of its
+#         standard output. Both are captured after it succeeds, as read-only
+#         copies in the state directory.
+# review  gets the plan and the result as inputs: their contents follow its
+#         prompt as data, and $GOGOL_INPUT_PLAN / $GOGOL_INPUT_DESIGN hold
+#         the paths of the copies. It reports its own result in its verdict
+#         line; a result that does not match its schema, written inline
+#         below, fails the attempt (class schema_unmet) before its checks run.
+# report  prints the review's result.
+version: v1
+name: outputs
+
+tasks:
+  - id: design
+    executor: shell
+    command: |
+      mkdir -p build
+      printf '# Plan\n1. Read the README.\n' > build/plan.md
+      echo '{"result": {"risk": "low", "steps": 1}}'
+    outputs:
+      files: {plan: build/plan.md}            # name: path in the working directory
+      result: {schema: schemas/design.json}   # relative to this file
+
+  - id: review
+    executor: agent
+    runner: claude
+    prompt: prompts/review.md
+    depends_on: [design]
+    inputs:
+      plan: design.files.plan                 # <task>.files.<name>
+      design: design.result                   # <task>.result
+    outputs:
+      result:
+        schema:                               # inline: the schema as YAML
+          title: What the review task reports
+          type: object
+          required: [approved, issues]
+          properties:
+            approved: {type: boolean}
+            issues:
+              type: array
+              maxItems: 20
+              items:
+                type: object
+                required: [file, problem]
+                properties:
+                  file: {type: string, minLength: 1}
+                  problem: {type: string, minLength: 1}
+    allowed_tools: [Read]
+    permission_mode: dontAsk
+    max_budget_usd: 0.50
+    timeout: 10m
+    protected_files: [README.md]   # what the check looks at; the agent may not change it
+    checks:
+      - name: readme-intact
+        command: test -s README.md
+
+  - id: report
+    executor: shell
+    depends_on: [review]
+    inputs:
+      review: review.result
+    command: 'echo "review result:"; cat "$GOGOL_INPUT_REVIEW"'

@@ -1,0 +1,17 @@
+# Demonstrates failure propagation: "deploy" is blocked because "check" fails.
+version: v1
+name: failing
+
+tasks:
+  - id: check
+    executor: shell
+    command: echo "lint error" >&2; exit 3
+
+  - id: deploy
+    executor: shell
+    depends_on: [check]
+    command: echo "never runs"
+
+  - id: independent
+    executor: shell
+    command: echo "still runs"

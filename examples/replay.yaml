@@ -1,0 +1,53 @@
+# A run that can be exported into a cassette and replayed without any agent.
+# Its agent is gogol-fake-agent (examples/runners/), a stand-in
+# that prints a Claude-like stream-json reply, edits one file and costs
+# nothing; put it on PATH. "plan" is guarded, "build" is reviewed and rolls
+# back: its iteration 1 fails its check, gogol rolls the tree back and
+# iteration 2 passes and is reviewed; "show" is a shell task. Run from a
+# clone of the repository with no uncommitted changes to tracked files:
+#   export PATH="$PWD/examples/runners:$PATH"
+#   gogol run examples/replay.yaml
+#   gogol cassette export <run> /tmp/cassette      # review it before committing it
+#   gogol run --replay /tmp/cassette               # no agent runs; exit 0 when it matches
+#   gogol run --replay /tmp/cassette examples/replay.yaml   # an edited workflow, same agents
+# The replayed run is labeled in status, list, logs and its journal, and is
+# never landed or resumed.
+version: v1
+name: replay
+
+execution:
+  worktree: true
+
+tasks:
+  - id: plan
+    executor: agent
+    runner: fake-agent
+    prompt: prompts/replay-plan.md
+    permission_mode: work
+    protected_files: ["examples/**"]
+    writes: ["replay-demo/**"]
+    checks:
+      - name: planned
+        command: test -s replay-demo/plan.txt
+
+  - id: build
+    executor: agent
+    runner: fake-agent
+    depends_on: [plan]
+    prompt: prompts/replay-build.md
+    permission_mode: work
+    max_iterations: 2
+    rollback: task_start
+    protected_files: ["examples/**"]
+    checks:
+      - name: built
+        command: grep -qx ok replay-demo/build.txt
+    review:
+      runner: fake-agent
+      prompt: prompts/replay-review.md
+      permission_mode: look
+
+  - id: show
+    executor: shell
+    depends_on: [build]
+    command: cat replay-demo/plan.txt replay-demo/build.txt

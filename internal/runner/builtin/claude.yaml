@@ -1,0 +1,145 @@
+# Claude Code in non-interactive print mode. The prompt goes on stdin, so it
+# is not visible in the process list and its length is not limited by argv.
+#
+# Permissions are explicit: every task must list allowed_tools, and may pick
+# a permission_mode from the list below. Modes that bypass permission checks
+# (bypassPermissions, auto) or wait for a person (manual) are not offered.
+#
+# allowed_tools is both the set of available tools (--tools, bare names) and
+# the rules that pre-approve them (--allowedTools, full rules such as
+# "Bash(go test:*)"): --allowedTools alone only skips prompts and leaves
+# every other tool available. --restricted ignores user, project and local
+# settings files, so neither the user's settings nor a settings file an
+# agent writes into the working directory can grant more; managed settings
+# still apply. --strict-mcp-config keeps out MCP servers configured
+# elsewhere. --restricted needs a Claude Code version that supports it.
+#
+# Error classes come from typed fields only; a 429 is rate_limited, other
+# overload statuses transient. The entries below are
+# provisional: they follow Claude Code's documented result subtypes and HTTP
+# statuses, but only an authentication failure (api_error_status null, so
+# class unknown) has been observed. See internal/runner/testdata/README.md.
+#
+# Resume (checked with 2.1.341, 2026-12-11) keeps the tool limit. The cost a
+# resumed run reports covers the whole session, so cost_scope is session:
+# gogol charges each continued iteration only the increase.
+#
+# The reply is a JSON-lines event stream (--output-format stream-json; print
+# mode refuses it without --verbose, checked with claude 2.1.341,
+# 2026-12-11), so the program writes while it works and the reply is read as
+# it arrives, from every byte, not from the capped log. Every field
+# and class rule is read from the event with type "result", selected by its
+# type and not by its position: claude prints events after it (a system
+# task_summary was seen), and events of other types (assistant text, tool
+# results) are never interpreted. The result event has the fields
+# of the former --output-format json object.
+#
+# Under a run's sandbox Claude Code writes its configuration and
+# session files outside the working directory; only those two paths are
+# opened for it (checked with 2.1.341 on macOS, 2026-12-11).
+name: claude
+description: Claude Code in non-interactive print mode.
+# The capabilities follow a switch (--verbose), never an option that could
+# take a spliced flag as its own value.
+command: [claude, -p, --restricted, --strict-mcp-config, --output-format, stream-json, --verbose,
+          "{@permission_mode}", "{@tools}", "{@budget}", "{@model}", "{@effort}", "{@resume}"]
+prompt_via: stdin
+permission_modes: [acceptEdits, dontAsk, plan]
+sandbox_write: ["~/.claude", "~/.claude.json"]
+# acceptEdits approves any edit in the working directory and common file
+# commands in Bash, whatever the tool rules say: with it, allowed_tools may
+# only list whole tools. dontAsk enforces rules such as "Bash(go test:*)"
+# for anything that can change state; Claude Code runs harmless read-only
+# Bash commands (echo, ls, ...) without a rule once Bash is available
+# (checked with 2.1.341, 2026-12-11: `touch` and `echo > f` were denied).
+broad_permission_modes: [acceptEdits]
+# A reviewer may use claude only with these. --tools limits which
+# tools exist, so with Read, Grep and Glob alone even dontAsk cannot edit.
+# plan was checked with 2.1.341 (2026-12-11): in print mode it ends with the
+# reply and its verdict line, and makes no edits.
+read_only:
+  permission_modes: [dontAsk, plan]
+  tools: [Read, Grep, Glob]
+requires: [tools]
+# Stall detection: the stream prints an event per
+# completed message and per tool result, so any byte on stdout or stderr is
+# progress. It prints nothing while one long model message is generated or
+# one tool command runs (no --include-partial-messages), so a task's
+# stall_timeout may not go below 5m; see internal/runner/testdata/README.md
+# for the silences measured.
+progress: output
+min_stall_timeout: 5m
+output:
+  format: jsonl
+  text: {path: result, where: {type: result}}
+  session: {path: session_id, where: {type: result}}
+  cost: {path: total_cost_usd, where: {type: result}}
+  cost_scope: session
+  # Token usage, from the result event's usage: input_tokens are
+  # the tokens not read from or written to a cache, so input_includes_cache
+  # stays false; thinking tokens are a detail of output_tokens. usage covers
+  # this invocation only, also on resume (checked with
+  # claude-stream-resume.jsonl: usage.output_tokens 78, while the cumulative
+  # modelUsage says 82), so no usage scope is needed. modelUsage is not read.
+  # Usage never affects the run budget, and claude's reported cost always
+  # wins over an estimate.
+  usage:
+    input: {path: usage.input_tokens, where: {type: result}}
+    cache_read: {path: usage.cache_read_input_tokens, where: {type: result}}
+    cache_write: {path: usage.cache_creation_input_tokens, where: {type: result}}
+    output: {path: usage.output_tokens, where: {type: result}}
+    reasoning: {path: usage.output_tokens_details.thinking_tokens, where: {type: result}}
+  # Live usage (live spend stop), from every assistant event while claude
+  # runs: one event per completed message, or per content block of one, so
+  # lines are counted once per message.id with the largest value of each
+  # count, and priced by the model each message names (a run may use a
+  # smaller model than the task names, and subagents another). input_tokens
+  # exclude cached tokens, as in the result. In the recorded streams the
+  # input and cache counts summed over the messages equal the result's
+  # (claude-stream-resume.jsonl: 4 input, 10124 cache read, 2738 cache
+  # write), while output_tokens are under-reported (17 of 78), so the live
+  # estimate is a lower bound and a stop can come late.
+  live_usage:
+    where: {type: assistant}
+    id: message.id
+    model: message.model
+    input: message.usage.input_tokens
+    cache_read: message.usage.cache_read_input_tokens
+    cache_write: message.usage.cache_creation_input_tokens
+    output: message.usage.output_tokens
+  error: {path: is_error, where: {type: result}}
+  # Tool calls refused because no allowed_tools rule permits them.
+  denials:
+    path: permission_denials
+    where: {type: result}
+    name: tool_name
+    detail: [tool_input.command, tool_input.file_path, tool_input.notebook_path, tool_input.url, tool_input.pattern]
+  classes:
+    - {path: subtype, where: {type: result}, equals: error_max_budget_usd, class: budget}
+    - {path: subtype, where: {type: result}, equals: error_max_turns, class: unmet}
+    - {path: api_error_status, where: {type: result}, equals: "429", class: rate_limited}
+    - {path: api_error_status, where: {type: result}, equals: "500", class: transient}
+    - {path: api_error_status, where: {type: result}, equals: "502", class: transient}
+    - {path: api_error_status, where: {type: result}, equals: "503", class: transient}
+    - {path: api_error_status, where: {type: result}, equals: "529", class: transient}
+    - {path: api_error_status, where: {type: result}, equals: "400", class: fatal}
+    - {path: api_error_status, where: {type: result}, equals: "401", class: fatal}
+    - {path: api_error_status, where: {type: result}, equals: "403", class: fatal}
+  # When a rate-limited (429) attempt's limit resets: read only for
+  # class rate_limited, from the last rate_limit_event of the stream whose
+  # status is rejected; allowed and allowed_warning events come on every run
+  # and refuse nothing. resetsAt is unix seconds (seen with 2.1.341 on an
+  # allowed_warning event). That a refused request is preceded by a rejected
+  # event is UNVERIFIED: without one the 429 has no reset time and is retried
+  # like transient. See internal/runner/testdata/README.md.
+  reset_at:
+    path: rate_limit_info.resetsAt
+    where: {type: rate_limit_event, rate_limit_info.status: rejected}
+    format: unix
+options:
+  permission_mode: [--permission-mode, "{permission_mode}"]
+  tools: [--tools, "{tool_names}", --allowedTools, "{tools}"]
+  budget: [--max-budget-usd, "{budget}"]
+  model: [--model, "{model}"]
+  effort: [--effort, "{effort}"]
+  resume: [--resume, "{session}"]

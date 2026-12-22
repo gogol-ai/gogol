@@ -1,0 +1,486 @@
+## run created
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+## run created from a file
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"a \u003cb\u003e \u0026 c","workflow_file":"wf/x.yaml","workflow_file_sha256":"f11e"}
+  03c69efe88da9637fd3eca7ea78fd9be7f39ee8549e9bb8e519895c6bc1d89e8
+## run created by a replay
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"replay":{"allow_prompt_drift":true,"cassette":"ca55","source_run":"src"},"sha256":"abc","workflow":"wf"}
+  894b6528fb4c5e8ae9e0d3c8211ecdc21ae6df767a9e8bf54bd9fe76d5550924
+## run created by a strict replay
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"replay":{"allow_prompt_drift":false,"cassette":"ca55","source_run":"src"},"sha256":"abc","workflow":"wf"}
+  fa2a416f1f1086b78f70ec40e6fb57ea36efcc73fe5efa8a5699eccb453853c4
+## run events
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z - run.limits
+  {"max_agent_runs":3,"max_spend_usd":2.5}
+  543b20c6989860c3e2cc14653e1db6bd8a8a7c8aaef0a75d40a6b1758b71aa8f
+3 2026-01-02T03:04:07.000006789Z - run.protocol
+  {"judgement":1}
+  67a13c26472bf7620b5eb8c47def2d01a6ee73aad89d2467166ccb344f8a352d
+4 2026-01-02T03:04:08.000006789Z a task.note
+  {}
+  8fb98a4d6412db706da473e4725bbeeb879d0cbc6584d23ec03bde1e3281d552
+5 2026-01-02T03:04:09.000006789Z - run.succeeded
+  {}
+  f812bc041db38aa4c5c0462e3cd486e80a3f0ae32fc103cec489949a2ae17d41
+## transition without an attempt
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.blocked
+  {"from":"pending","to":"blocked"}
+  bb1efece47e7ec2aff9799175e97e7ae240f4439e2f07cf7dbfd9983f9433d6a
+## keys of the caller
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","list":["b","a"],"refusal":"caller","to":"caller","why":"\u003cx\u003e"}
+  451b998cc1a4b0a36409ae2ae56e5104abac155cc21aae7b9a03098187b7330b
+3 2026-01-02T03:04:07.000006789Z a task.failed
+  {"attempt":1,"cost_usd":9,"error_class":"unmet","from":"caller","outcome":"failed","to":"failed","tree_sha256":"caller"}
+  f81e9e9bff739f61de7ebbaf91fa07fc62c837f131ba45d04aef36412158b223
+## refusal
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.failed
+  {"error_class":"budget","from":"pending","refusal":{"kind":"spend","limit_usd":5,"spent_usd":4.5,"reserved_usd":0.25,"needed_usd":1,"excess_usd":0.1},"to":"failed"}
+  545d8c97d6cfa4decb20ea391c076ccf922191d274a039a7e2fb1e2b601d7065
+## started
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+## started with everything
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.pending
+  {"attempt":1,"from":"running","outcome":"failed","to":"pending"}
+  e1dd0f9b4e85aef47bc8d4e54bb517a03e3296616d6da11325979ef8ca4d2835
+4 2026-01-02T03:04:08.000006789Z a task.running
+  {"attempt":2,"continued_session":"s-1","from":"pending","inputs":{"result":1,"z.out":1},"iteration":2,"rollback_eligible":true,"rollback_from":1,"to":"running"}
+  cfae53efcad9daf659b6cf6841f725c948b74137076f5f5b99296818eb881b92
+## finished
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.succeeded
+  {"attempt":1,"from":"running","outcome":"succeeded","to":"succeeded"}
+  e0f30a6cb9992a2e4429f5c73e28cf01b88d5738cf90093debfea8dd549f4510
+## finished with columns the event leaves out
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.failed
+  {"attempt":1,"from":"running","outcome":"failed","to":"failed"}
+  b8bb5c1b2eb28787de539e5617924dcb8702be36f61d500b93231b39ad1003d4
+## finished with a verdict and checks
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.failed
+  {"attempt":1,"checks":[{"exit_code":2,"name":"test","outcome":"failed"},{"name":"lint","outcome":"timeout"}],"cost_usd":0.3,"error_class":"unmet","exit_code":0,"from":"running","outcome":"succeeded","to":"failed","verdict":"pass","verdict_reason":"all \u003cgood\u003e \u0026 done"}
+  b9fb99044adce5d6392fa5f02eee94b04752828e5ce3ed18080f931ffe353c6d
+## finished with a verdict without a reason
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.failed
+  {"attempt":1,"cost_usd":0,"exit_code":7,"from":"running","outcome":"succeeded","to":"failed","verdict":"fail"}
+  2ddb6cfda12d9ee2c5c6cb523dce4d9ce1fecc35c105fd13fcc48dd376c07abe
+## finished with violations
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.failed
+  {"attempt":1,"error_class":"violation","from":"running","outcome":"succeeded","to":"failed","violations":2}
+  a05e1d13ada8d93cee7010253475639307d9c34fb199484ddfbed928c46ab623
+## finished with a result that does not match
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.failed
+  {"attempt":1,"error_class":"schema_unmet","from":"running","outcome":"succeeded","result_violations":1,"to":"failed"}
+  e6ce4561fd1f1eccd3d5aee3a41f90aa44b08e6a9cd84347c6aa5ff5cf79f508
+## finished without a result
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.failed
+  {"attempt":1,"error_class":"schema_unmet","from":"running","outcome":"succeeded","result_violations":0,"to":"failed"}
+  e15f6667b2704ddc6a58d721a4f727ca33ef9f95edcfef9112270b7b0c3252e8
+## stalled
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.failed
+  {"attempt":1,"error_class":"stalled","from":"running","outcome":"timeout","silence":91.235,"stall_timeout":90.5,"to":"failed"}
+  576598a0b084fc8c3a3ad8461cf7025d61c800d4f0d2e29c6a12f8e18298a73b
+## stalled at a whole second
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.failed
+  {"attempt":1,"error_class":"stalled","from":"running","outcome":"timeout","silence":60,"stall_timeout":60,"to":"failed"}
+  68146509c7845cd9c6ddadd9b674f0ec4f2aa154e1dc9692c6cc147c1e4739a1
+## spend stop at the task's limit
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.failed
+  {"attempt":1,"error_class":"budget","from":"running","outcome":"failed","spend_stop":{"limit":"task","limit_usd":1,"estimate_usd":1.000001},"to":"failed"}
+  a82c47a4d3791b652460fb5d8c91f76b912d29dcb5b83c931fb5d4084cc07e2e
+## spend stop at the run's limit with a live meter
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.failed
+  {"attempt":1,"error_class":"budget","from":"running","live_meter":{"unpriced_models":["m2","m1"],"unpriced_kinds":{"m3":["output","input"]},"unknown_model":true,"model_conflict":true,"discarded_usage_lines":2,"unreadable_stream_lines":3,"no_usage":true,"excess_usd":1.234567},"outcome":"failed","spend_stop":{"limit":"run","limit_usd":5,"estimate_usd":1.250001,"spent_usd":3,"excess_usd":0,"running_usd":2.1},"to":"failed"}
+  455672b061cd8a6fb36af68faebc6ee254c26f3ad6004bd6b598bd34acf5ea99
+## usage and estimate
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.succeeded
+  {"attempt":1,"cost_estimate_usd":1.234567,"from":"running","outcome":"succeeded","to":"succeeded","usage":{"cache_read":0,"cache_write":30,"input":100,"output":40,"reasoning":50}}
+  fd87bb280ea6a2aa7e1ee968affb3bc5bb4b6bd5d4cfabea47ab6722156e583a
+## usage known in part and an estimate of nothing
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.succeeded
+  {"attempt":1,"cost_estimate_usd":0,"from":"running","outcome":"succeeded","to":"succeeded","usage":{"output":4}}
+  8bc2f774636705697bb8ffd67f8b7c9fcc728b896107ed57a75996ff064319b7
+## usage without counts
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.succeeded
+  {"attempt":1,"from":"running","outcome":"succeeded","to":"succeeded","usage":{}}
+  261ab9174543b18525b1dd90f78a88b4531ec6a097dd6d03bbddc4b7d45a1ec1
+## rate limit
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.retry_waiting
+  {"attempt":1,"error_class":"rate_limited","from":"running","outcome":"failed","rate_limit_reset_at":"2026-01-02T04:04:05.000006789Z","to":"retry_waiting","wait_until":"2026-01-02T05:04:05.000000000Z"}
+  c3e1926d0b69e852cc2797eec750d76cfbac5701f6cf0504262df66f7e6a526e
+## rate limit without a wait
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.failed
+  {"attempt":1,"error_class":"rate_limited","from":"running","outcome":"failed","rate_limit_reset_at":"2026-01-02T04:04:05.000006789Z","to":"failed"}
+  92a9c0dea83f23d87352b65b609539f25afd6b1e67311d0a7008def654f172b5
+## anchor with a new commit
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.succeeded
+  {"attempt":1,"commit":"c1","commit_new":true,"from":"running","outcome":"succeeded","previous_commit_missing":"c0","to":"succeeded","tree_sha256":"tree1"}
+  df5b9b068056bbf0ccb7530479d4077b4e3e27d06582349b478c2ada043768af
+## anchor with an existing commit
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.succeeded
+  {"attempt":1,"commit":"c1","commit_new":false,"from":"running","outcome":"succeeded","to":"succeeded","tree_sha256":"tree1"}
+  2670f7c3ade3f175be66d368bd059653c9f9df4f00bd52abd5fc2ddafd4271d9
+## unrecorded commit
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.interrupted
+  {"attempt":1,"from":"running","outcome":"unknown","to":"interrupted","unrecorded_commit":"c1"}
+  062004941671f76a936b603deebd6f5fe9f1c7801c3e04194b26ffd0fe59ec0c
+## review with a verdict
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.succeeded
+  {"attempt":1,"from":"running","outcome":"succeeded","review_base_attempt":1,"review_base_tree_sha256":"tree0","review_cost_estimate_usd":0.070001,"review_cost_usd":0.07,"review_live_meter":{"unpriced_models":["m2","m1"],"unpriced_kinds":{"m3":["output","input"]},"unknown_model":true,"model_conflict":true,"discarded_usage_lines":2,"unreadable_stream_lines":3,"no_usage":true,"excess_usd":1.234567},"review_spend_stop":{"limit":"run","limit_usd":5,"estimate_usd":1.250001,"spent_usd":3,"excess_usd":0,"running_usd":2.1},"review_usage":{"cache_read":0,"cache_write":30,"input":100,"output":40,"reasoning":50},"review_verdict":"pass","review_violations":3,"to":"succeeded","tree_sha256":"tree1"}
+  9787e8381f1ff8154b85a33f0adf0c87969a1dc8bef2701563bfe3ea51a48b45
+## review without a verdict
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.failed
+  {"attempt":1,"from":"running","outcome":"succeeded","review_outcome":"timeout","to":"failed","tree_sha256":"reviewed"}
+  5ea537ec2935010cefa5a59a7ce2c39e5844f6198d7540613edea4f04a639fc8
+## rollback before the work
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.succeeded
+  {"attempt":1,"from":"running","outcome":"succeeded","rollback":{"base_attempt":1,"removed":2,"restored":3,"rolled_back_attempt":1,"tree_after":"tree0","tree_before":"tree1"},"to":"succeeded"}
+  5be62d08344ac7ca3c79525a088f39c7b09993eeaa73750067e4237b9fcb9aaf
+## rollback that failed
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.failed
+  {"attempt":1,"error_class":"rollback_failed","from":"running","outcome":"infra_error","rollback":{"base_attempt":1,"errors":2,"removed":2,"restored":3,"rolled_back_attempt":1,"tree_after":"","tree_before":"tree1"},"to":"failed"}
+  2a649dc311ec2a86e925b870ca0145e1b0b650d0f69be060c01d930be3e6d178
+## interrupted rollback done
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.interrupted
+  {"attempt":1,"from":"running","outcome":"unknown","to":"interrupted"}
+  240a5248f47f7b9a22208c1838620f757eb16337faf833e1493c035358752345
+4 2026-01-02T03:04:07.000006789Z a task.rollback_intent
+  {"attempt":1,"base_tree_sha256":"base","cause":"interrupted","checkpoint_HEAD":"refs/heads/gogol/r","checkpoint_branch":"gogol/r","checkpoint_head":"c1","observed_head":"c1"}
+  09ec0297641b7f6f435cdb5d298852e6a5ca0e6cb813db2007eb0fd3e47c7d7b
+5 2026-01-02T03:04:08.000006789Z a task.pending
+  {"from":"interrupted","to":"pending"}
+  419a91b4ffbab9dca6b03f58f78e3b84013ab6dadf24196b3da59f25295bc5d1
+6 2026-01-02T03:04:08.000006789Z a task.rolled_back
+  {"attempt":1,"cause":"interrupted","intent_seq":4,"removed":1,"restored":3}
+  53e9d038a263b9076f671fcc647b3a9c6111372ff607a09b919bc43223ef0cb0
+## interrupted rollback failed after a later intent
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.interrupted
+  {"attempt":1,"from":"running","outcome":"unknown","to":"interrupted"}
+  240a5248f47f7b9a22208c1838620f757eb16337faf833e1493c035358752345
+4 2026-01-02T03:04:08.000006789Z a task.rollback_intent
+  {"attempt":1,"base_tree_sha256":"base","cause":"interrupted","observed_head":"c1"}
+  a6934b1b4e79bf7167ae83981b8d077545172cdc115ecd711b7d457852cace25
+5 2026-01-02T03:04:09.000006789Z a task.failed
+  {"from":"interrupted","to":"failed"}
+  cf4ca998d8b8e50eaa5d151a8bbb35693843d1058e768a902db8997b7eb23244
+6 2026-01-02T03:04:09.000006789Z a task.rollback_failed
+  {"attempt":1,"cause":"interrupted","failed_step":"restore","intent_seq":4}
+  bf107e306cf362eb875c2adb4f21319284d1f1022b71cd4af8042953c5a33b88
+## interrupted rollback abandoned without an intent
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.interrupted
+  {"attempt":1,"from":"running","outcome":"unknown","to":"interrupted"}
+  240a5248f47f7b9a22208c1838620f757eb16337faf833e1493c035358752345
+4 2026-01-02T03:04:08.000006789Z a task.failed
+  {"from":"interrupted","to":"failed"}
+  c8738565566167807b5fa25105579f9eef04812605cc94d71bf4ea7e4ed81542
+5 2026-01-02T03:04:08.000006789Z a task.rollback_abandoned
+  {"attempt":1,"cause":"interrupted","intent_seq":0}
+  45b2e7b05a2bcf17c00c5da46f6baab5225f143a2e8d243cb961470ca0e8ecfd
+## assumptions accepted
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.needs_human
+  {"assumptions":[{"id":"a1.1","sha256":"44f26b99f23d6d8ba8e258e38b843c6807952b3abd01c66566e680bc997a734b"},{"id":"a1.2","sha256":"1e2691acbd2b6c7e7841ab66af87ed9c30072a624458a81a036552458069fb92"}],"attempt":1,"cause":"assumptions","from":"running","outcome":"succeeded","review_assumptions":[{"id":"r1.1","sha256":"9d1dc8734cf5024fc55a8eaa094beab3de0b6abe1cf6de993eafe7686dd4f62e"}],"to":"needs_human"}
+  ac61388b14386a04439335f0084dff9792aac15324f944d7705ee99aa690677d
+4 2026-01-02T03:04:08.000006789Z a task.assumptions_decided
+  {"accepted":["a1.1","a1.2","r1.1"],"attempt":1}
+  78fb9041ddbd957b9bb04ecda6f0ba57d171da010d43d22ae4dce3ac89ce078e
+5 2026-01-02T03:04:08.000006789Z a task.assumptions_accepted
+  {"from":"needs_human","to":"succeeded"}
+  26eb7c63db5c9410b53f7443042ef848812ed424def5c86e4abe411fb5884887
+## assumptions reported empty
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.failed
+  {"assumptions":[],"attempt":1,"from":"running","outcome":"succeeded","review_assumptions":[],"to":"failed"}
+  addd6a8d34b9f7d17b1caf5829cea0ce6b260be064bf3c8bf93bdf4790106907
+## assumptions list invalid
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.failed
+  {"assumptions_check":"invalid_entry","attempt":1,"error_class":"schema_unmet","from":"running","outcome":"succeeded","to":"failed"}
+  086281d6509ca749c6a0fb8bfdc4087dd0e7f3d340d3d2bd2396f46ad03fee38
+## changes to a finished attempt
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.needs_human
+  {"attempt":1,"cause":"agent","from":"running","outcome":"succeeded","to":"needs_human"}
+  c2a24894853978018585a31a7ac368b7b534493ef627bd213200c6df5de09569
+4 2026-01-02T03:04:08.000006789Z a task.rejected
+  {"attempt":1,"error_class":"unmet","from":"needs_human","to":"failed"}
+  28c80e6064d9a8da0361d65d936b8eb037ed2c61cec9c5037ba6b34fc9e2e3a6
+## outputs
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.succeeded
+  {"attempt":1,"error_class":"unmet","from":"running","outcome":"succeeded","outputs":[{"kind":"file","name":"z.txt","sha256":"aa","size":12},{"kind":"result","name":"result","sha256":"bb","size":2}],"to":"succeeded"}
+  aaef23403772bc3f7b7f7f77252866f36fe7df59c26935d0f31b2cbca09d20af
+## outputs without records
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.succeeded
+  {"attempt":1,"from":"running","outcome":"succeeded","to":"succeeded"}
+  e0f30a6cb9992a2e4429f5c73e28cf01b88d5738cf90093debfea8dd549f4510
+## probe and judgement
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:07.000006789Z a task.judged
+  {"attempt":1,"sha256":"j"}
+  61aba129e943c09064b8a7b6633dc97ed722a6dc706c26d60fc63951f4ca65ee
+4 2026-01-02T03:04:08.000006789Z a task.interrupted
+  {"attempt":1,"from":"running","outcome":"unknown","to":"interrupted"}
+  0ac8239c3bed86f55e4231e0180b10ecc738630024463c13c8e91842c8ae54a8
+5 2026-01-02T03:04:09.000006789Z a task.probed
+  {"attempt":1,"probe":{"command":"c","exit_code":1,"finished_at":"2026-01-02T03:04:05.000006789Z","id":"p","result":"not_done","started_at":"2026-01-02T03:04:05.000006789Z"}}
+  2f47aa598f6ff09c20682d94846feb3520a98312628753d436618130d0c92157
+## setup
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z - setup.started
+  {"dir":"."}
+  fddac9360af5c55a074536b7d3d23b33467406496088fd9a00b90ea4bf846801
+3 2026-01-02T03:04:07.000006789Z - setup.process
+  {"pgid":7,"setup_id":2}
+  26861e40e3e8081d15f1e2767c99214bb1b46c5366972cdffadec06988b9b745
+4 2026-01-02T03:04:08.000006789Z - setup.finished
+  {"outcome":"succeeded","setup_id":2}
+  8016580e742dba8f44f689860b9018240797fe9a4c33a658a2a06b622d786cfc
+## lanes
+1 2026-01-02T03:04:05.000006789Z - run.created
+  {"sha256":"abc","workflow":"wf"}
+  9aa56015ce2a1d5d854ebc865a1b19f31a1205c1e21bb57ec8e5d4339adcc27e
+2 2026-01-02T03:04:06.000006789Z a task.running
+  {"attempt":1,"from":"pending","to":"running"}
+  358c5cd1cf2f72dc17c01e779c3600bca18ebf117f96a5461f0945527f78ff3c
+3 2026-01-02T03:04:05.000006789Z a task.attempt_finished
+  {"attempt":1,"from":"running","outcome":"succeeded","to":"running"}
+  06689c7c0f19d31353d2b42c7c6d073fad76cfd92040df03cbb95fc2a429a300
+4 2026-01-02T03:04:07.000006789Z a lane.merge_intent
+  {"attempt":0,"base":"","branch":"b","candidate":"","checks":[],"generation":1,"lane_tip":"","merge_into":"","tree_sha256":""}
+  6541f83a2de67e2bc0cd8ecb3cb623cb9ae361709a2f998a9d19b4afd9f27877
+5 2026-01-02T03:04:07.000006789Z - run.tree_expected
+  {"tip":"tip1","tree_sha256":"tree1"}
+  78602674c35802f78039e623ea850c166cb0e47e94bf8063099db7c46cf38bac
+6 2026-01-02T03:04:07.000006789Z a run.halted
+  {"reason":"run tree changed","task":"a"}
+  e44f42fa7aabc03cb1927c4d4fce6f3517c9d688f2fc43109b72256edad34410
+7 2026-01-02T03:04:09.000006789Z a run.halt_cleared
+  {"reason":"run tree changed","task":"a"}
+  2f66c0d4eac812b3d5516695ad554e2a74df8304fd5fb5238c907e3aad4e7806
+8 2026-01-02T03:04:09.000006789Z b run.halted
+  {"reason":"merge_conflict","task":"b"}
+  b950d9d58cd8b5be57b7ac867263b50902aebb4b1037e2433db0f3fc92b22ca3
+9 2026-01-02T03:04:10.000006789Z b run.halt_cleared
+  {"reason":"merge_conflict","task":"b"}
+  9003c26eeb2fd925b1398d17816f98380becb883fbe53676f35cc7f745c2268c

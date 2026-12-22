@@ -1,0 +1,83 @@
+# OpenAI Codex CLI in exec mode with JSON-lines events. The prompt goes on
+# stdin ("-"), so it is not visible in the process list.
+#
+# permission_mode selects Codex's own sandbox and is required: without
+# --sandbox, Codex takes the mode from the user's ~/.codex/config.toml,
+# which may be danger-full-access. danger-full-access is not offered.
+# --ignore-user-config skips ~/.codex/config.toml altogether (sign-in is
+# stored apart from it and still works), so extra writable roots, network
+# access, MCP servers, hooks or notify commands set there do not apply; a
+# Codex too old for the flag refuses to start rather than run with them.
+# Project trust is recorded in that file too, so a .codex/ in the working
+# directory (which the agent can write) does not load either: checked with
+# codex-cli 0.175.0, even for a project the ignored file trusts, Codex warns
+# "Untrusted project-local configuration is disabled" and loads neither
+# .codex/config.toml nor .codex/rules/. Codex has no tool
+# allowlist or spend limit, so tasks setting allowed_tools or max_budget_usd
+# are rejected. Codex reports token usage, not a price, so cost is not
+# mapped (usage is, see output.usage below), and its failure events carry no typed code, so failures are class
+# unknown. Event names were checked with codex-cli 0.175.0.
+#
+# codex exec resume has no --sandbox: the sandbox (and --json, an option the
+# check requires after it) goes before the resume subcommand, as an option
+# of codex exec; --model and --ignore-user-config are options of resume too.
+# Checked with codex-cli 0.175.0: the read-only sandbox holds on resume and
+# the session continues.
+# Codex refuses to start outside a git repository ("Not inside a trusted
+# directory", exit 1, class unknown; seen with 0.175.0): trust would come
+# from the ignored config, and --skip-git-repo-check is deliberately not set.
+#
+# Codex confines its commands with its own OS sandbox in both modes below, so
+# a run's sandbox does not wrap it: macOS does not nest sandboxes,
+# and inside one Codex reports "The sandbox failed to start" for every command
+# (seen with codex-cli 0.175.0, 2026-12-11). The task's permission_mode is the
+# sandbox the run gets.
+name: codex
+description: OpenAI Codex CLI, exec mode with JSON-lines events.
+command: [codex, exec, "{@permission_mode}", --json, "{@resume}", "{@model}", --ignore-user-config, "-"]
+prompt_via: stdin
+permission_modes: [read-only, workspace-write]
+own_sandbox: true
+# A reviewer may use codex only in its read-only sandbox, which
+# is also its sandbox under a run's (it is not wrapped, see above).
+read_only:
+  permission_modes: [read-only]
+requires: [permission_mode]
+# Stall detection: codex exec --json prints an event as each item
+# starts and completes, so any byte on stdout or stderr is progress. It is
+# silent while one command runs (a build, a test suite) and while the model
+# reasons, so a task's stall_timeout may not go below 5m; see
+# internal/runner/testdata/README.md for the silences measured.
+progress: output
+min_stall_timeout: 5m
+output:
+  format: jsonl
+  # Reasoning items carry item.text too: only the agent's message is the reply.
+  text: {path: item.text, where: {type: item.completed, item.type: agent_message}}
+  session: {path: thread_id, where: {type: thread.started}}
+  error: {path: error.message, where: {type: turn.failed}}
+  # Token usage, from turn.completed (checked with codex-cli
+  # 0.175.0): input_tokens include the cached tokens (78555 of which 64128
+  # cached in a recorded review), so input_includes_cache is true and gogol
+  # subtracts cached_input_tokens and cache_write_input_tokens. Reasoning
+  # tokens are counted inside output_tokens. Still no cost: codex reports
+  # none; an estimate needs execution.token_prices and a model on the task
+  # or review. UNVERIFIED: whether a resumed turn's usage covers that turn
+  # or the whole thread (see internal/runner/testdata/README.md); if
+  # cumulative, a continued attempt's usage over-counts in totals (display
+  # only, never the budget).
+  usage:
+    input: {path: usage.input_tokens, where: {type: turn.completed}}
+    cache_read: {path: usage.cached_input_tokens, where: {type: turn.completed}}
+    cache_write: {path: usage.cache_write_input_tokens, where: {type: turn.completed}}
+    output: {path: usage.output_tokens, where: {type: turn.completed}}
+    reasoning: {path: usage.reasoning_output_tokens, where: {type: turn.completed}}
+    input_includes_cache: true
+  # No live_usage: codex reports usage once, in turn.completed, the last
+  # event of its turn (codex-events.jsonl), so there is nothing to meter
+  # while it runs, and its input includes cached tokens, which live usage
+  # does not accept. A codex run is never stopped by the live spend stop.
+options:
+  permission_mode: [--sandbox, "{permission_mode}"]
+  model: [--model, "{model}"]
+  resume: [resume, "{session}"]

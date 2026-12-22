@@ -1,0 +1,60 @@
+# A profile for `gogol plan` that runs groups which do not depend on each
+# other at the same time, each in a git worktree of its own (a lane), and
+# merges each into the run's branch when it ends; see docs/planning.md.
+#   gogol plan openspec openspec/changes/<change> --out plans/<change> --profile examples/plan/lanes.yaml
+#   gogol validate plans/<change>/workflow.yaml
+#   gogol run plans/<change>/workflow.yaml
+# The generated tasks run real agents and spend money; the limits below are
+# what keeps a plan of many groups bounded.
+version: v1
+lanes: true
+
+# Copied into the workflow's `execution`. Lanes need a run with a worktree of
+# its own, and exclude assumption_approval.
+execution:
+  worktree: true
+  max_parallel: 2       # lanes running at the same time
+  max_agent_runs: 20    # all groups together, with their retries
+  max_spend_usd: 20
+
+# Copied into every generated agent task, apart from writes where a group
+# has its own area in group_writes. Lanes exclude rollback, and the plan sets
+# isolation itself.
+task:
+  runner: claude
+  model: sonnet
+  allowed_tools: [Read, Grep, Glob, Edit, Write, "Bash(go test:*)", "Bash(go vet:*)"]
+  permission_mode: dontAsk
+  max_budget_usd: 3
+  timeout: 30m
+  max_iterations: 3
+  # A lane declares what it may write; the plan adds tasks.md.
+  writes: ["**/*.go", "docs/**"]
+  protected_files: [go.mod, go.sum]
+  # Run in the lane and again on its merge into the run's branch. The plan
+  # adds tasks-ticked and tasks-scope, which keeps a lane to its own boxes.
+  checks:
+    - name: vet
+      command: go vet ./...
+    - name: tests
+      command: go test ./...
+
+# A group's own area, by its number, in place of task.writes. With
+# infer_dependencies: true, a group without a "Depends on:" line in tasks.md
+# waits only for the groups above it whose area, or a path their tasks name,
+# meets its own; with the one task.writes above for every group, that is
+# still a chain. See "Inferring dependencies" in docs/planning.md.
+# group_writes:
+#   1: ["internal/parser/**"]
+#   2: ["internal/format/**", "docs/format.md"]
+
+instructions: |
+  Run commands one at a time, never chained with && or ; or pipes: a chained
+  command is denied if any part of it is not allowed.
+  Change only the files of your group: other groups work at the same time.
+
+# Shell tasks after the last group, on the run's tree with every merge.
+final:
+  - id: suite
+    command: go test -race ./...
+    timeout: 20m

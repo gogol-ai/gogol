@@ -1,0 +1,34 @@
+# Demonstrates trigger rules: "implement" fails and blocks
+# "test", yet "report" (trigger_rule: all_done) and "teardown"
+# (always_run: a finalizer that also runs when the run is cancelled) run
+# after it. The run still ends failed. Both are idempotent and tolerate
+# nothing to clean up.
+version: v1
+name: cleanup
+
+tasks:
+  - id: setup
+    executor: shell
+    command: mkdir -p .gogol-example-scratch && echo "scratch created"
+
+  - id: implement
+    executor: shell
+    depends_on: [setup]
+    command: echo "build broke" >&2; exit 3
+
+  - id: test
+    executor: shell
+    depends_on: [implement]
+    command: echo "never runs"
+
+  - id: report
+    executor: shell
+    depends_on: [test]
+    trigger_rule: all_done
+    command: echo "report written (see gogol status for what failed)"
+
+  - id: teardown
+    executor: shell
+    depends_on: [setup, implement]
+    always_run: true
+    command: rm -rf .gogol-example-scratch && echo "scratch removed"

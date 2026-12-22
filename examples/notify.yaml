@@ -1,0 +1,30 @@
+# Demonstrates run notifications (execution.notify). gogol runs the command
+# when a task or the run reaches a listed state, with what happened in
+# GOGOL_* variables; examples/notify.sh shows it as a desktop notification
+# (osascript on macOS, notify-send on Linux).
+#
+# A notification decides nothing: whether the command fails, hangs (it is
+# stopped at the timeout) or succeeds, the run goes on as it would without
+# it, and the outcome is only written to the run's journal. A command that
+# ran is never run again, also not by a resume.
+#
+# Try it from the repository root: gogol run examples/notify.yaml for a
+# notification that the run succeeded, FAIL=1 gogol run examples/notify.yaml
+# for one about the failed task and one about the failed run.
+version: v1
+name: notify
+execution:
+  notify:
+    command: ./examples/notify.sh   # relative to the run's working directory
+    on: [needs_human, failed, interrupted, run.succeeded]
+    timeout: 10s
+
+tasks:
+  - id: build
+    executor: shell
+    command: echo "built"
+
+  - id: test
+    executor: shell
+    depends_on: [build]
+    command: test -z "$FAIL"

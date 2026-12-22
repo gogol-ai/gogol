@@ -1,0 +1,50 @@
+# Parallel lanes: two agent tasks with separate writes run at the same
+# time, each in a git worktree of its own made from the run's branch. Each
+# passes its verdict and checks in its lane; gogol then merges the lanes
+# into the run's branch one at a time, runs the checks again on each merge,
+# and only then fast-forwards the run's worktree. "together" starts after
+# both merges and sees both files. A conflict would halt the run.
+# Needs the claude CLI and git 2.38 or newer; run this from a clone of the
+# repository:
+#   gogol run examples/lanes.yaml
+#   gogol status <run>            # each lane: path, branch, merged
+version: v1
+name: lanes
+
+execution:
+  worktree: true                 # lanes are made from the run's branch
+  max_parallel: 2
+
+tasks:
+  - id: usage
+    executor: agent
+    runner: claude
+    prompt: prompts/lane-usage.md
+    allowed_tools: [Read, Write]
+    permission_mode: dontAsk
+    max_budget_usd: 1
+    writes: ["notes/usage.md"]
+    isolation: worktree
+    checks:
+      - {name: written, command: test -s notes/usage.md}
+      # Judges the lane's own change: only in the lane and on its merge.
+      - name: scope
+        command: test -z "$(git diff --name-only "$GOGOL_LANE_BASE" -- . ':!notes/usage.md')"
+        lane_only: true
+
+  - id: design
+    executor: agent
+    runner: claude
+    prompt: prompts/lane-design.md
+    allowed_tools: [Read, Write]
+    permission_mode: dontAsk
+    max_budget_usd: 1
+    writes: ["notes/design.md"]
+    isolation: worktree
+    checks:
+      - {name: written, command: test -s notes/design.md}
+
+  - id: together
+    executor: shell
+    command: test -s notes/usage.md && test -s notes/design.md
+    depends_on: [usage, design]

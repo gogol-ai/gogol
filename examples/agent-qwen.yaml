@@ -1,0 +1,57 @@
+# Qwen Code as the worker and as the reviewer, in a worktree of the run's
+# own. "usage" runs in a lane (a git worktree made from the run's branch)
+# in Qwen's auto-edit mode, where it may edit files; its check runs in the
+# lane and again on the merge; then a second Qwen, in plan mode, where it
+# can change nothing, judges the change from a diff gogol computes.
+#
+# Qwen runs with --safe-mode: settings, MCP servers and hooks the task does
+# not state do not apply. Headless, it runs no shell command in the modes
+# gogol offers, so commands belong in checks and shell tasks. It has no tool
+# allowlist and no spend limit (allowed_tools and max_budget_usd are
+# rejected) and reports token usage, not a price.
+#
+# A qwen2.5 model served locally needs a runner of your own that takes one
+# tool away: see "Qwen with a local model" in docs/runners.md.
+#
+# Needs the qwen CLI, signed in or with its endpoint and key in the
+# environment, and git 2.38 or newer; the checkout must hold no
+# .qwen/settings.json, .qwen/.env or .env (an attempt is refused while one
+# exists). Run this from a clone of the repository:
+#   gogol run examples/agent-qwen.yaml --sandbox
+#   gogol status <run>
+#   gogol verify <run> && gogol land <run> --squash
+version: v1
+name: agent-qwen
+
+execution:
+  worktree: true                 # lanes are made from the run's branch
+  max_agent_runs: 4              # a reviewed attempt counts two runs
+  # Qwen reports token usage but no price. To see an estimated cost (marked
+  # ~, never used by the run budget), state your provider's prices in USD
+  # per million tokens and set the same exact model name on the task and
+  # the review:
+  # token_prices:
+  #   qwen3-coder-plus: {input: 1, cache_read: 0.1, output: 5}
+
+tasks:
+  - id: usage
+    executor: agent
+    runner: qwen
+    prompt: prompts/lane-usage.md
+    permission_mode: auto-edit   # required: default, auto-edit or plan
+    # model: qwen3-coder-plus
+    timeout: 15m
+    writes: ["notes/usage.md"]
+    isolation: worktree
+    checks:
+      - {name: written, command: test -s notes/usage.md}
+      # Judges the lane's own change: only in the lane and on its merge.
+      - name: scope
+        command: test -z "$(git diff --name-only "$GOGOL_LANE_BASE" -- . ':!notes/usage.md')"
+        lane_only: true
+    review:
+      runner: qwen
+      prompt: prompts/judge.md
+      permission_mode: plan      # the runner's read-only mode
+      # model: qwen3-coder-plus
+      timeout: 10m

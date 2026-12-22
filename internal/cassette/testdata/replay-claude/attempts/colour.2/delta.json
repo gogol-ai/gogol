@@ -1,0 +1,10 @@
+[
+  {
+    "path": "replay-fixture/colour.txt",
+    "before": null,
+    "after": {
+      "hash": "a0bee6616b5e5eae6799cb4525a884a82e7161614f11122bbdf4383b2ac05998",
+      "mode": 420
+    }
+  }
+]

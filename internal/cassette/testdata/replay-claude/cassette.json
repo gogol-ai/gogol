@@ -1,0 +1,130 @@
+{
+  "format": 2,
+  "source_run": "20261216-024441-b46aaa",
+  "workflow": "replay-claude",
+  "base_commit": "843dcc14fc85c5b38a5e5611e8d28bb256d9c1e1",
+  "base_tree": "0c1856dce0786414c563d55a72c1fbbeedb3c241",
+  "prefix": "",
+  "snapshot_sha256": "0d22f03c287b024abcc46996c6df8a7ea263cdad31d115da753129cab387ff2e",
+  "max_parallel": 1,
+  "recordings": [
+    {
+      "task": "colour",
+      "attempt": 1,
+      "dir": "attempts/colour.1",
+      "replayable": true
+    },
+    {
+      "task": "colour",
+      "attempt": 2,
+      "dir": "attempts/colour.2",
+      "replayable": true
+    },
+    {
+      "task": "colour",
+      "attempt": 2,
+      "review": true,
+      "dir": "attempts/colour.2/review",
+      "replayable": true
+    }
+  ],
+  "expected": {
+    "attempts": [
+      {
+        "task": "colour",
+        "attempt": 1,
+        "agent": true,
+        "outcome": "succeeded",
+        "class": "unmet",
+        "verdict": "pass",
+        "checks": [
+          {
+            "name": "blue",
+            "outcome": "failed",
+            "exit_code": 1,
+            "command": "grep -qx blue replay-fixture/colour.txt || { echo \"the check expects the colour blue in replay-fixture/colour.txt\"; exit 1; }"
+          }
+        ]
+      },
+      {
+        "task": "colour",
+        "attempt": 2,
+        "agent": true,
+        "outcome": "succeeded",
+        "verdict": "pass",
+        "checks": [
+          {
+            "name": "blue",
+            "outcome": "succeeded",
+            "exit_code": 0,
+            "command": "grep -qx blue replay-fixture/colour.txt || { echo \"the check expects the colour blue in replay-fixture/colour.txt\"; exit 1; }"
+          }
+        ],
+        "tree": "f085b3aa981446cca12a3933d2ea02c82378d375b9038e4ba95d607c1acdf1c0",
+        "commit_tree": "01c66f9d7490e79805b0e2959fef500f587f6325",
+        "rollback_from": 1,
+        "rollback_before": "a1d5b57f018e77c5f2f57f0806654f5b75ff845efe47d9a643172ee7d377075c",
+        "rollback_after": "103ebc20bf4db85413220809a1e6fb27ad86a635704670a808ca7d49e8ce070f"
+      },
+      {
+        "task": "show",
+        "attempt": 1,
+        "outcome": "succeeded",
+        "verdict": "pass",
+        "checks": [
+          {
+            "name": "kept",
+            "outcome": "succeeded",
+            "exit_code": 0,
+            "command": "grep -x blue replay-fixture/colour.txt"
+          }
+        ],
+        "tree": "f085b3aa981446cca12a3933d2ea02c82378d375b9038e4ba95d607c1acdf1c0"
+      }
+    ],
+    "reviews": [
+      {
+        "task": "colour",
+        "attempt": 2,
+        "outcome": "succeeded",
+        "verdict": "pass",
+        "tree": "f085b3aa981446cca12a3933d2ea02c82378d375b9038e4ba95d607c1acdf1c0",
+        "changed_paths": 1
+      }
+    ],
+    "status": "succeeded"
+  },
+  "placeholders": [
+    "@@GOGOL_WORKTREE@@",
+    "@@GOGOL_STATE@@",
+    "@@GOGOL_REPO@@",
+    "@@GOGOL_HOME@@",
+    "@@GOGOL_RUN@@"
+  ],
+  "edited": true,
+  "files": {
+    "attempts/colour.1/delta.json": "e7a9ff2399d53becf831236335a1ebb221f73bddc8537e2217a560e8a18f4cdb",
+    "attempts/colour.1/prompt.md": "be24bf9260c7bbe877c1375ba07ca07d0d126934318783a2ced64dee4c2fb04c",
+    "attempts/colour.1/recording.json": "2ae7d21601d3f5365fc876d6e13cb20010defa6e44a0334fd3f4d5aea8a212fa",
+    "attempts/colour.1/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "attempts/colour.1/stdout.log": "cbdd7df6d5ff29645ba06da484a9e25581b23ffae3272acbfa2f34902d2d2529",
+    "attempts/colour.2/delta.json": "e215416d4457a7ea789da33cc3b911ab5d58c8f0ea91a127d92343bded3a0a45",
+    "attempts/colour.2/prompt.md": "e7627c5548d0750f0bf711745dca447155e66b62ded9c28f8cdd174677acb9fa",
+    "attempts/colour.2/recording.json": "97bce0568938b65ec94dccaaf282ef979dabcbb2d92cbc0a42770b6098df9a90",
+    "attempts/colour.2/review/prompt.md": "2e3075c63fa3bb5244bdf2cd338b2ce641266db41bcd2aed45e1e6f03fcaaee5",
+    "attempts/colour.2/review/recording.json": "c52de013a245f5c2506d65a1b40ce9c57dac4abff2c9aa4e4871f6fc825a94a7",
+    "attempts/colour.2/review/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "attempts/colour.2/review/stdout.log": "7ed1cdb7177416fdbbec47838f42907007cbda28f454767e01f932cae19586a1",
+    "attempts/colour.2/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "attempts/colour.2/stdout.log": "ab6ea25dcb66ecb4778e4727a3eb538ef50301dd8cfff4607e04ed7e9ba6b19d",
+    "blobs/6ace33171ce0acb6891e3cc311d75a97aa429d77c05cba600d49ed9652ed49de": "6ace33171ce0acb6891e3cc311d75a97aa429d77c05cba600d49ed9652ed49de",
+    "blobs/a0bee6616b5e5eae6799cb4525a884a82e7161614f11122bbdf4383b2ac05998": "a0bee6616b5e5eae6799cb4525a884a82e7161614f11122bbdf4383b2ac05998",
+    "checks/colour.1/blue/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checks/colour.1/blue/stdout.log": "6e39c15f93349bd207c01d7fe9e9d4f968866103d72dfab4b8223a1c779111f0",
+    "checks/colour.2/blue/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checks/colour.2/blue/stdout.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checks/show.1/kept/stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "checks/show.1/kept/stdout.log": "a0bee6616b5e5eae6799cb4525a884a82e7161614f11122bbdf4383b2ac05998",
+    "workflow.json": "0d22f03c287b024abcc46996c6df8a7ea263cdad31d115da753129cab387ff2e"
+  }
+}

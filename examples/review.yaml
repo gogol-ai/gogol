@@ -1,0 +1,48 @@
+# An independent review: after "describe" passes its verdict and its check,
+# a second, read-only agent from another vendor judges the change from a
+# diff gogol computes. Its pass lets the task succeed; its fail starts the
+# next iteration, with the reason in the worker's feedback; "human" (or no
+# verdict) waits for a person.
+# Needs the claude and codex CLIs, and the working directory must be a git
+# work tree (run this from a clone of the repository):
+#   gogol run examples/review.yaml
+#   gogol logs <run> describe     # the review, its diff and its output
+version: v1
+name: review
+
+execution:
+  max_agent_runs: 6              # a reviewed attempt counts two runs: work and review
+  # codex reports token usage but no price. To see an estimated cost for the
+  # review (marked ~, never used by the run budget), state your provider's
+  # prices in USD per million tokens and set the review's model to the same
+  # exact name (see the commented model below):
+  # token_prices:
+  #   gpt-x: {input: 1.25, cache_read: 0.125, output: 10}
+
+tasks:
+  - id: describe
+    executor: agent
+    runner: claude
+    prompt: prompts/describe.md
+    followup_prompt: prompts/describe.md
+    allowed_tools: [Read, Write]
+    permission_mode: dontAsk
+    max_budget_usd: 1
+    timeout: 10m
+    max_iterations: 2
+    protected_files: ["README.md", "examples/**"]
+    checks:
+      - name: notes-written
+        command: test -s NOTES.md
+    review:
+      runner: codex               # another vendor judges more independently
+      prompt: prompts/judge.md
+      permission_mode: read-only  # must be one of the runner's read_only modes
+      # model: gpt-x              # without a model the review runs codex's default
+      #                           # model, which token_prices cannot match, so its
+      #                           # cost cannot be estimated
+      timeout: 10m
+      # codex reports no price, so a run with max_spend_usd needs a reviewer
+      # that can express max_budget_usd, e.g.:
+      #   runner: claude, model: haiku, permission_mode: plan,
+      #   allowed_tools: [Read, Grep, Glob], max_budget_usd: 0.5

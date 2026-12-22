@@ -1,0 +1,77 @@
+#!/bin/sh
+# A stand-in for an agent CLI, for examples/replay.yaml and
+# examples/assumptions.yaml: it costs nothing, needs no account and prints a
+# reply in the shape of Claude Code's stream-json output (an init event,
+# then a result event with a verdict, a cost and token usage). Put this
+# directory on PATH to use it:
+#   PATH="$PWD/examples/runners:$PATH" gogol run examples/replay.yaml
+# The prompt comes on stdin. A prompt with the line "@@ replay review @@" is a
+# review: it passes. Otherwise the agent edits one file for its task:
+#   plan   writes replay-demo/plan.txt
+#   build  writes replay-demo/build.txt: "half" in iteration 1 (its check
+#          fails, so gogol rolls back and starts iteration 2), "ok" after.
+#   report writes assumptions-demo/report.txt (examples/assumptions.yaml)
+#   any other task T writes replay-demo/T.txt (examples/setup.yaml)
+#   group-N, a task of gogol plan, writes lanes-demo/group-N.txt with the
+#          files it found in lanes-demo, and ticks the boxes of group N in
+#          the tasks file its prompt names. With FAKE_MEET_DIR set, the
+#          groups FAKE_MEET names (e.g. "group-1 group-2") first wait for
+#          each other, up to 30 seconds, and leave group-N.met there when
+#          they met: they ran at the same time.
+# A prompt that asks for "assumptions" gets them on the verdict line: two
+# on a first attempt, and none once the prompt holds a block of operator
+# decisions, which the stand-in then claims to have followed (it writes the
+# same second line whatever the answer says).
+prompt=$(cat)
+role=work
+case "$prompt" in *"@@ replay review @@"*) role=review ;; esac
+assumed=
+case "$prompt" in *'"assumptions"'*) assumed=first ;; esac
+if [ -n "$assumed" ]; then
+  case "$prompt" in *"--- gogol: operator decisions for this task ---"*) assumed=decided ;; esac
+fi
+session="fake-$GOGOL_TASK_ID-$GOGOL_ATTEMPT-$role"
+printf '{"type":"system","subtype":"init","cwd":"%s","session_id":"%s","model":"fake"}\n' "$PWD" "$session"
+reply='done\n{\"verdict\":\"pass\",\"reason\":\"ok\"}'
+if [ "$role" = work ]; then
+  case "$GOGOL_TASK_ID" in
+    plan) mkdir -p replay-demo; echo "plan of attempt $GOGOL_ATTEMPT" > replay-demo/plan.txt ;;
+    build)
+      mkdir -p replay-demo
+      if [ "${GOGOL_ITERATION:-1}" = 1 ]; then echo half > replay-demo/build.txt; else echo ok > replay-demo/build.txt; fi ;;
+    report)
+      mkdir -p assumptions-demo
+      empty=200
+      [ "$assumed" = decided ] && empty=404
+      printf 'times are in UTC\nan empty search answers %s\n' "$empty" > assumptions-demo/report.txt ;;
+    group-*)
+      if [ -n "$FAKE_MEET_DIR" ]; then
+        case " $FAKE_MEET " in *" $GOGOL_TASK_ID "*)
+          : > "$FAKE_MEET_DIR/$GOGOL_TASK_ID.started"
+          i=0
+          while [ $i -lt 300 ]; do
+            all=1
+            for g in $FAKE_MEET; do [ -f "$FAKE_MEET_DIR/$g.started" ] || all=; done
+            if [ -n "$all" ]; then : > "$FAKE_MEET_DIR/$GOGOL_TASK_ID.met"; break; fi
+            sleep 0.1; i=$((i+1))
+          done ;;
+        esac
+      fi
+      mkdir -p lanes-demo
+      seen=$(ls lanes-demo | tr '\n' ' ')
+      printf '%s\n' "$seen" > "lanes-demo/$GOGOL_TASK_ID.txt"
+      n=${GOGOL_TASK_ID#group-}
+      tasks=$(printf '%s\n' "$prompt" | sed -n 's/.*tick its checkbox in `\([^`]*\)`.*/\1/p' | head -n 1)
+      if [ -n "$tasks" ] && [ -f "$tasks" ]; then
+        sed "s/^\([ ]*[-*] \)\[ \] $n\./\1[x] $n./" "$tasks" > "$tasks.fake" && mv "$tasks.fake" "$tasks"
+      fi ;;
+    *) mkdir -p replay-demo; echo "$GOGOL_TASK_ID" > "replay-demo/$GOGOL_TASK_ID.txt" ;;
+  esac
+  case "$assumed" in
+    first) reply='done\n{\"verdict\":\"pass\",\"reason\":\"ok\",\"assumptions\":[{\"decision\":\"Times are in UTC\",\"reason\":\"The task names no timezone\",\"impact\":\"the report\"},{\"decision\":\"An empty search answers 200\",\"reason\":\"The task does not say what an empty result is\",\"impact\":\"the report\"}]}' ;;
+    decided) reply='done\n{\"verdict\":\"pass\",\"reason\":\"followed the operator decisions\",\"assumptions\":[]}' ;;
+  esac
+else
+  reply='looks right\n{\"verdict\":\"pass\",\"reason\":\"the change does what was asked\"}'
+fi
+printf '{"type":"result","subtype":"success","is_error":false,"result":"%s","session_id":"%s","total_cost_usd":0.0125,"usage":{"input_tokens":120,"cache_read_input_tokens":30,"cache_creation_input_tokens":0,"output_tokens":40}}\n' "$reply" "$session"

@@ -1,0 +1,3 @@
+# Test data is compared byte for byte (cassette hashes, the fixture
+# repository's commit id): never convert its line endings.
+internal/cassette/testdata/** -text

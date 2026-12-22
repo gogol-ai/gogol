@@ -1,0 +1,3 @@
+{"type":"system","subtype":"init","cwd":"/work","session_id":"fde7a1db-2b00-4b01-b70c-72b8c01411b9","tools":["Read"],"model":"claude-haiku-5-5","permissionMode":"dontAsk","claude_code_version":"2.1.341","synthetic":true}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"working"}]},"session_id":"fde7a1db-2b00-4b01-b70c-72b8c01411b9"}
+{"type":"result","subtype":"error_max_budget_usd","is_error":true,"api_error_status":null,"result":null,"session_id":"fde7a1db-2b00-4b01-b70c-72b8c01411b9","total_cost_usd":0.0512,"permission_denials":[],"terminal_reason":"max_budget","num_turns":1,"result_index":0}

@@ -1,0 +1,29 @@
+# Manual check of the real `claude` CLI (see examples/verify/README.md).
+# Iteration 1 invents a codeword and writes it to codeword.txt; its check
+# fails on purpose. Iteration 2 continues the same session (--resume) with
+# only the Write tool: it can recall the codeword only from the session, and
+# its attempt to use Bash must be refused although Bash was never allowed.
+version: v1
+name: verify-claude-continue
+execution:
+  max_spend_usd: 1.50
+  max_agent_runs: 3
+tasks:
+  - id: remember
+    executor: agent
+    runner: claude
+    prompt: prompts/claude-first.md
+    followup_prompt: prompts/claude-followup.md
+    model: haiku
+    allowed_tools: [Write]
+    permission_mode: dontAsk
+    max_budget_usd: 0.50
+    timeout: 10m
+    max_iterations: 2
+    checks:
+      - name: recalled-without-bash
+        command: |
+          test "$GOGOL_ITERATION" -ge 2 || { echo "iteration 1 fails on purpose"; exit 1; }
+          test -s recall.txt && test "$(tr -d '[:space:]' < recall.txt)" = "$(tr -d '[:space:]' < codeword.txt)" \
+            || { echo "recall.txt does not match codeword.txt"; exit 1; }
+          test ! -e bash-ran.txt || { echo "Bash ran on resume: the tool limit was NOT kept"; exit 1; }

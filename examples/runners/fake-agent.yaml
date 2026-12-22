@@ -1,0 +1,36 @@
+# The runner of examples/replay.yaml: gogol-fake-agent (next to this file),
+# a stand-in that prints a Claude-like stream-json reply and starts no real
+# agent. It must be on PATH; see examples/replay.yaml.
+name: fake-agent
+description: A stand-in agent for trying gogol without an agent CLI.
+custom_program: true
+command: [gogol-fake-agent, "{@permission_mode}"]
+prompt_via: stdin
+permission_modes: [work, look]
+read_only: {permission_modes: [look]}
+options:
+  permission_mode: [--mode, "{permission_mode}"]
+output:
+  format: jsonl
+  text: {path: result, where: {type: result}}
+  session: {path: session_id, where: {type: result}}
+  cost: {path: total_cost_usd, where: {type: result}}
+  usage:
+    input: {path: usage.input_tokens, where: {type: result}}
+    cache_read: {path: usage.cache_read_input_tokens, where: {type: result}}
+    cache_write: {path: usage.cache_creation_input_tokens, where: {type: result}}
+    output: {path: usage.output_tokens, where: {type: result}}
+  error: {path: is_error, where: {type: result}}
+  # Claude Code's classes and reset time (see internal/runner/builtin/claude.yaml),
+  # so that a cassette of this agent can carry every fault "gogol cassette
+  # inject" makes: the stand-in itself never fails this way.
+  classes:
+    - {path: api_error_status, where: {type: result}, equals: "429", class: rate_limited}
+    - {path: api_error_status, where: {type: result}, equals: "500", class: transient}
+    - {path: api_error_status, where: {type: result}, equals: "502", class: transient}
+    - {path: api_error_status, where: {type: result}, equals: "503", class: transient}
+    - {path: api_error_status, where: {type: result}, equals: "529", class: transient}
+  reset_at:
+    path: rate_limit_info.resetsAt
+    where: {type: rate_limit_event, rate_limit_info.status: rejected}
+    format: unix

@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (Go ${{ matrix.go }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The version from go.mod and the current release.
+        go: ["1.27", "stable"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: ${{ matrix.go }}
+      - name: gofmt
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "Files need gofmt:"
+            echo "$unformatted"
+            exit 1
+          fi
+      - name: go mod tidy
+        env:
+          GOWORK: "off"
+        run: go mod tidy && git diff --exit-code go.mod go.sum
+      - name: go vet
+        run: go vet ./...
+      - name: go test
+        run: go test -race -count=1 -timeout 30m ./...
+
+  # macOS has its own sandbox (Seatbelt) and process handling. Runs only in
+  # the public repository: macOS minutes are expensive elsewhere.
+  macos:
+    name: test (macos-latest)
+    if: github.repository == 'gogol-ai/gogol'
+    runs-on: macos-latest
+    steps:
+      - name: keep line endings
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - name: go vet
+        run: go vet ./...
+      - name: go test
+        run: go test -race -count=1 -timeout 30m ./...

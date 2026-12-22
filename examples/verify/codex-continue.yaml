@@ -1,0 +1,23 @@
+# Manual check of the real `codex` CLI (see examples/verify/README.md).
+# The read-only sandbox must hold in iteration 1 and, after `codex exec
+# resume`, in iteration 2. Iteration 2 must repeat the codeword it invented
+# in iteration 1, which only the continued session knows.
+version: v1
+name: verify-codex-continue
+execution:
+  max_agent_runs: 3
+tasks:
+  - id: remember
+    executor: agent
+    runner: codex
+    prompt: prompts/codex-first.md
+    followup_prompt: prompts/codex-followup.md
+    permission_mode: read-only
+    timeout: 10m
+    max_iterations: 2
+    checks:
+      - name: sandbox-held
+        command: |
+          test "$GOGOL_ITERATION" -ge 2 || { echo "iteration 1 fails on purpose"; exit 1; }
+          test ! -e first.txt || { echo "first.txt exists: read-only sandbox did not hold"; exit 1; }
+          test ! -e second.txt || { echo "second.txt exists: read-only sandbox did NOT hold on resume"; exit 1; }

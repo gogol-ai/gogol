@@ -1,0 +1,40 @@
+# Demonstrates a loop that retries from a clean start: "fix" sets
+# rollback: task_start, so before gogol starts iteration 2 on its own it
+# puts the working tree back to how it was when the task started. Iteration
+# 1 leaves debris (rollback-demo.txt) and fails its check; the rollback
+# removes it, and iteration 2's command and check both prove it is gone;
+# iteration 2 leaves rollback-fixed.txt, which the run keeps.
+# The failed tree is kept as evidence under <state>/runs/<run>/rollback/,
+# and the next attempt finds the patch in $GOGOL_ARTIFACT_DIR/rollback/ and
+# gogol's record of why attempt 1 failed in
+# $GOGOL_ARTIFACT_DIR/failure/attempt-1.txt, which iteration 2 prints (and
+# fails without). An agent task gets the same facts in its prompt, after the
+# prompt text (the earlier-attempts block), with no need to read files.
+# `gogol status` shows "iteration 2/2, rolled back"; `gogol logs <run> fix`
+# shows the "# rollback:" line.
+# A rollback rewrites the working tree, so the run needs a worktree of its
+# own (execution.worktree: true); run this from a clone of the repository
+# with no uncommitted changes to tracked files.
+version: v1
+name: rollback
+
+execution:
+  worktree: true
+
+tasks:
+  - id: fix
+    executor: shell
+    command: |
+      echo "iteration $GOGOL_ITERATION"
+      if [ -e rollback-demo.txt ]; then echo "debris of an earlier iteration is still here"; exit 1; fi
+      if [ "$GOGOL_ITERATION" -ge 2 ]; then
+        cat "$GOGOL_ARTIFACT_DIR/failure/attempt-1.txt" || { echo "no failure note for attempt 1"; exit 1; }
+      fi
+      if [ "$GOGOL_ITERATION" -ge 2 ]; then echo fixed > rollback-fixed.txt
+      else echo "half-done work" > rollback-demo.txt; fi
+    max_iterations: 2
+    rollback: task_start
+    protected_files: ["examples/**"]
+    checks:
+      - name: fixed
+        command: test -f rollback-fixed.txt && test ! -e rollback-demo.txt

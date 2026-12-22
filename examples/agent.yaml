@@ -1,0 +1,41 @@
+# An agent task: a coding-agent CLI described by a runner runs a prompt file.
+# Needs the `claude` CLI installed and logged in (see `gogol runners`).
+# Try:  gogol run examples/agent.yaml   (from the repository root: tasks and
+#       checks run in the current directory, which holds the README to read)
+#
+# The runner is resolved from runners/ next to this file, then
+# ~/.config/gogol/runners/, then the built-ins (see `gogol runners`). The
+# runner definition and the prompt text are frozen into the run when it starts.
+version: v1
+name: agent
+
+tasks:
+  - id: summarize
+    executor: agent
+    runner: claude
+    prompt: prompts/summarize.md   # relative to this file
+    model: haiku                   # optional; ignored with a warning if the runner cannot express it
+    allowed_tools: [Read]          # required by the claude runner: the only tools the agent may use
+    permission_mode: dontAsk       # deny anything not allowed instead of waiting for a person
+    max_budget_usd: 0.50           # the agent stops at this spend (failure class: budget)
+    timeout: 10m                   # agents are slow: always set an explicit timeout
+    stall_timeout: 5m              # stop (and retry) an attempt silent this long; the
+                                   # built-in runners' minimum, above any command it runs
+    max_attempts: 2                # retried only for a transient or rate-limited failure or a stall
+    retry_delay: 1m                # give an overload time to pass (default 0s)
+    max_rate_limit_wait: 6h        # wait at most this long in total for reported rate-limit
+                                   # resets, without using attempts (default 6h; 0s = never)
+    # The prompt asks for a verdict line; without one the task waits for a
+    # person (gogol resume --approve/--reject/--retry). Checks run after a
+    # pass verdict; the agent cannot mark them passed. With only Read
+    # allowed the agent cannot edit anything; the check confirms the file
+    # it summarised is still there.
+    protected_files: [README.md]   # what the check looks at; the agent may not change it
+    checks:
+      - name: readme-intact
+        command: test -s README.md
+
+  - id: report
+    executor: shell
+    depends_on: [summarize]
+    command: 'echo "summary ready; see: gogol logs $GOGOL_RUN_ID summarize"'
