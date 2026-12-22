@@ -37,7 +37,18 @@ jobs:
         run: go mod tidy && git diff --exit-code go.mod go.sum
       - name: go vet
         run: go vet ./...
+      # The sandbox on Linux is bubblewrap, which needs unprivileged user
+      # namespaces; Ubuntu keeps them from programs without an AppArmor
+      # profile. Without this step the sandbox tests would skip themselves.
+      - name: bubblewrap
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: go test
+        env:
+          # A machine that cannot sandbox a process fails the run.
+          GOGOL_TEST_REQUIRE_SANDBOX: "1"
         run: go test -race -count=1 -timeout 30m ./...
 
   # macOS has its own sandbox (Seatbelt) and process handling. Runs only in
@@ -56,4 +67,6 @@ jobs:
       - name: go vet
         run: go vet ./...
       - name: go test
+        env:
+          GOGOL_TEST_REQUIRE_SANDBOX: "1"
         run: go test -race -count=1 -timeout 30m ./...
