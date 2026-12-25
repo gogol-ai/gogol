@@ -90,6 +90,19 @@ func requireSandbox(t *testing.T) {
 	}
 }
 
+// TestSandboxRequired fails where GOGOL_TEST_REQUIRE_SANDBOX is set and this
+// machine cannot sandbox a process. The tests of the sandbox, here and in
+// other packages, skip themselves on such a machine; a CI job sets the
+// variable so that its green result means they ran.
+func TestSandboxRequired(t *testing.T) {
+	if os.Getenv("GOGOL_TEST_REQUIRE_SANDBOX") == "" {
+		t.Skip("GOGOL_TEST_REQUIRE_SANDBOX is not set")
+	}
+	if err := Check(); err != nil {
+		t.Fatalf("GOGOL_TEST_REQUIRE_SANDBOX is set and no sandbox works here: %v", err)
+	}
+}
+
 // sh runs script under the policy and returns its combined output and
 // whether it exited 0.
 func sh(t *testing.T, p Policy, dir, script string) (string, bool) {
